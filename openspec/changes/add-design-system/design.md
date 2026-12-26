@@ -15,17 +15,18 @@ See `proposal.md` for the motivation. There is no code besides an empty route. T
 | folder | owns | imports |
 |---|---|---|
 | `src/shared/theme/` | tokens, fonts and `useTheme` | React Native |
-| `src/shared/ui/` | components | `theme/`, `lib/` |
+| `src/shared/ui/` | components, and the shell that loads the fonts and gives the theme | `theme/`, `lib/` |
 | `src/shared/lib/` | formatting and typing of numbers | nothing |
 | `src/features/component-gallery/ui/` | the temporary "Componentes" screen | `shared/` |
-| `src/app/` | root layout and the route of the gallery | the feature's `index.ts`, `theme/` |
+| `src/app/` | root layout and the route of the gallery | the feature's `index.ts`, `ui/app-shell` |
 
 - **Plain `StyleSheet` and a `useTheme` hook**, not a styling library. Two themes and a dozen components do not pay for another dependency.
 - **Numbers are kept as the text the user typed** ("7,") until they are saved. A pure function applies each key, so the rules are tested without a screen.
 - **Own number pad**, not the system keyboard: it keeps the previous result in sight and its keys are 60 dp high.
 - **`lucide-react-native` with `react-native-svg`** for icons. Each icon is imported from its own file, so the bundle has only the ones in use. ADR-0004 compares the alternatives.
 - **`@expo-google-fonts/barlow` and `-condensed`** hold the font files. Only four are imported.
-- **The largest figures stop growing at 1.3 times.** At 72 dp they are already readable, and at twice the size "12,25" would not fit. The rest of the text has no limit.
+- **The largest styles have a limit when the text of the phone grows.** The value being typed keeps its 72 dp, figures and the columns of a set stop at 1.3 times and titles at 1.5: beyond that "12,25" would not fit. The rest has no limit.
+- **Android only.** The web export is used to look at the screens while there is no emulator, so `app.json` exports it as a single page, without a server.
 
 ### User Experience
 
