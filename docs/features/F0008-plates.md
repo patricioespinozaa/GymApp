@@ -2,14 +2,14 @@
 
 | field | value |
 |---|---|
-| **Status** | `in progress` |
+| **Status** | `implemented` |
 | **Author** | patricioespinozaa |
 | **Created** | 2026-12-26 |
 | **Modules** | `src/features/plates/`, `src/features/exercises/` |
-| **OpenSpec change** | [`add-plates`](../../openspec/changes/add-plates/) |
+| **OpenSpec change** | [`add-plates`](../../openspec/changes/archive/2026-12-26-add-plates/) |
 | **Views** | "Mis discos", the form of a plate, "Anotar serie", the form of an exercise |
 | **Issue** | [#16](https://github.com/patricioespinozaa/GymApp/issues/16) |
-| **PR** | pending |
+| **PR** | [#18](https://github.com/patricioespinozaa/GymApp/pull/18) |
 | **Related** | [F0007](F0007-settings.md) |
 
 ## Summary
@@ -28,17 +28,18 @@ The user trains with dumbbells that are loaded by hand, and has to work it out i
 
 ## Specification
 
-- **Scope:** [`proposal.md`](../../openspec/changes/add-plates/proposal.md)
-- **Requirements and scenarios:** [`specs/`](../../openspec/changes/add-plates/specs/)
-- **Design and decisions:** [`design.md`](../../openspec/changes/add-plates/design.md)
-- **Tasks and tests:** [`tasks.md`](../../openspec/changes/add-plates/tasks.md)
+- **Scope:** [`proposal.md`](../../openspec/changes/archive/2026-12-26-add-plates/proposal.md)
+- **Requirements and scenarios:** [`specs/`](../../openspec/changes/archive/2026-12-26-add-plates/specs/)
+- **Design and decisions:** [`design.md`](../../openspec/changes/archive/2026-12-26-add-plates/design.md)
+- **Tasks and tests:** [`tasks.md`](../../openspec/changes/archive/2026-12-26-add-plates/tasks.md)
 
 ## Outcome
 
-Pending.
+"Anotar serie" shows the plates of each side. It has not been used in a workout yet.
 
 ## History
 
 | date | author | change |
 |---|---|---|
 | 2026-12-26 | patricioespinozaa | created |
+| 2026-12-26 | patricioespinozaa | implemented; sums in pounds and the warning before importing fixed after the code review |
