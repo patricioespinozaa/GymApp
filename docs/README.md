@@ -28,6 +28,7 @@ table plus one, and numbers are never reused.
 | ID | title | status | folder |
 |---|---|---|---|
 | [F0001](features/F0001-design-system.md) | Design system | implemented | `src/shared/` |
+| [F0002](features/F0002-exercises-and-routines.md) | Exercises and routines | in progress | `src/features/exercises/`, `src/features/routines/` |
 
 ## Fixes
 
@@ -41,7 +42,7 @@ table plus one, and numbers are never reused.
 |---|---|---|
 | [ADR-0001](adr/ADR-0001-feature-workflow.md) | One workflow for every feature, checked in CI | accepted |
 | [ADR-0002](adr/ADR-0002-mobile-stack.md) | Expo and TypeScript, organized by feature | proposed |
-| [ADR-0003](adr/ADR-0003-local-first-data.md) | Workouts live in a database on the phone | proposed |
+| [ADR-0003](adr/ADR-0003-local-first-data.md) | Workouts live in a database on the phone | accepted |
 | [ADR-0004](adr/ADR-0004-svg-icons.md) | Icons drawn with react-native-svg | accepted |
 | [ADR-0005](adr/ADR-0005-navigation-bar.md) | System navigation bar styled with expo-navigation-bar | accepted |
 
