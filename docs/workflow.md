@@ -18,7 +18,7 @@ the project rules and takes priority over this page.
 ## 0. Open the issue
 
 Every feature, bug and research question has a
-[GitHub issue](https://github.com/patricioespinozaa/{{REPO}}/issues) before work
+[GitHub issue](https://github.com/patricioespinozaa/GymApp/issues) before work
 starts. Use the matching form.
 
 - **Title:** the ID and a short summary, such as `F0011: Rest timer`. Take the

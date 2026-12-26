@@ -3,7 +3,7 @@
 | field | value |
 |---|---|
 | **Status** | `accepted` |
-| **Date** | {{DATE}} |
+| **Date** | 2026-12-26 |
 | **Author** | patricioespinozaa |
 | **Origin** | carried over from a previous project |
 

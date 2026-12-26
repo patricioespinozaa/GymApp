@@ -7,7 +7,7 @@ come from its own template, in `AGENTS.md`:
 
 ## What it is
 
-`{{APP}}` is an Android app to record gym workouts: exercises, sets, weight and repetitions. See
+`GymApp` is an Android app to record gym workouts: exercises, sets, weight and repetitions. See
 `README.md` and `docs/architecture.md`.
 
 ## Commands
