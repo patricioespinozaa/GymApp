@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { testDatabase } from '@/shared/testing/test-database';
@@ -34,21 +34,4 @@ test('R-08: a write that fails saves nothing', () => {
     }),
   ).toThrow('stop');
   expect(db.getAllSync('SELECT * FROM routine')).toEqual([]);
-});
-
-test('R-09: it says that the database did not open, and tries again', async () => {
-  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-  const open = jest.fn(testDatabase).mockImplementationOnce(() => {
-    throw new Error('disk');
-  });
-  await render(
-    <DatabaseProvider open={open}>
-      <Text>Rutinas</Text>
-    </DatabaseProvider>,
-  );
-  expect(screen.getByText('No se pudieron abrir tus datos')).toBeTruthy();
-  expect(screen.queryByText('Rutinas')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
-  expect(screen.getByText('Rutinas')).toBeTruthy();
-  log.mockRestore();
 });

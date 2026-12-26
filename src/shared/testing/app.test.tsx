@@ -6,8 +6,9 @@ import type { Database } from '@/shared/platform/database';
 import { testDatabase } from './test-database';
 
 let mockDb: Database;
+const mockOpen = jest.fn(() => mockDb);
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('@/shared/platform/open-database', () => ({ openDatabase: () => mockDb }));
+jest.mock('@/shared/platform/open-database', () => ({ openDatabase: () => mockOpen() }));
 
 const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
@@ -39,6 +40,19 @@ async function createTorso() {
   }
   await press('button', 'Añadir 2 ejercicios');
 }
+
+test('R-09: it says that the database did not open, and tries again', async () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  mockOpen.mockImplementationOnce(() => {
+    throw new Error('disk');
+  });
+  await open();
+  expect(visible('No se pudieron abrir tus datos')).toBe(true);
+  expect(visible('Rutinas')).toBe(false);
+  await press('button', 'Reintentar');
+  expect(visible('Rutinas')).toBe(true);
+  log.mockRestore();
+});
 
 test('R-14: a routine needs a name', async () => {
   await open('/routine/new');
@@ -101,6 +115,7 @@ test('R-11, R-12: an exercise that is not found is created', async () => {
   await press('button', 'Guardar');
   expect(visible('Ya tienes un ejercicio con ese nombre')).toBe(true);
   await press('button', 'Eliminar ejercicio');
+  expect(alert.mock.lastCall?.[0]).toBe('¿Eliminar «Remo en anillas»?');
   await answer('Eliminar');
   expect(screen.queryByRole('button', { name: /^Remo en anillas/ })).toBeNull();
 });
@@ -111,6 +126,8 @@ test('R-13: an exercise in use is not deleted', async () => {
   await press('tab', 'Ejercicios');
   await write('Buscar ejercicio', 'Pullover');
   await press('button', /^Pullover/);
+  expect(visible('Repeticiones. No se puede cambiar mientras esté en una rutina.')).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Segundos' })).toBeNull();
   await press('button', 'Eliminar ejercicio');
   expect(alert).toHaveBeenCalledWith(
     'Está en una rutina',
@@ -119,7 +136,21 @@ test('R-13: an exercise in use is not deleted', async () => {
   );
 });
 
-test('an address of something deleted says so', async () => {
-  await open('/routine/99');
-  expect(visible('Esta rutina ya no existe')).toBe(true);
+test('R-08: what cannot be saved stays in the form', async () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await open('/exercise/new');
+  await write('Nombre', 'Remo en anillas');
+  jest.spyOn(mockDb, 'runSync').mockImplementation(() => {
+    throw new Error('disk full');
+  });
+  await press('button', 'Guardar');
+  expect(alert.mock.lastCall?.[0]).toBe('No se pudo guardar');
+  expect(screen).toHavePathname('/exercise/new');
+  expect(screen.getByDisplayValue('Remo en anillas')).toBeTruthy();
+  log.mockRestore();
+});
+
+test.each(['', '/edit', '/add', '/goal/1'])('/routine/99%s says it is gone', async (rest) => {
+  await open(`/routine/99${rest}`);
+  expect(visible(/ya no (existe|está en la rutina)$/)).toBe(true);
 });

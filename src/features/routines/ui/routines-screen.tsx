@@ -17,7 +17,7 @@ const create = () => router.push('/routine/new');
 export function RoutinesScreen() {
   const routines = useStored(listRoutines);
   return (
-    <Screen>
+    <Screen inTabs>
       <ScreenHeader title={text.title}>
         <IconButton icon="plus" accessibilityLabel={text.add} onPress={create} />
       </ScreenHeader>

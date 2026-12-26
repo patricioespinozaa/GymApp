@@ -12,7 +12,7 @@ const create = (name = '') => router.push({ pathname: '/exercise/new', params: {
 
 export function ExercisesScreen() {
   return (
-    <Screen>
+    <Screen inTabs>
       <ScreenHeader title={text.title}>
         <IconButton icon="plus" accessibilityLabel={text.add} onPress={() => create()} />
       </ScreenHeader>

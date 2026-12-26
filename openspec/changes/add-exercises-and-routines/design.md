@@ -34,7 +34,7 @@ See `proposal.md` for the motivation. The app has a design system (F0001) and no
 - **Views:** "Rutinas", the routine, "Editar rutina", "Añadir ejercicios", the goal of an exercise, "Ejercicios" and the form of an exercise.
 - **Components:** Button, IconButton, ListRow, SearchField, Chip, ValueField, NumberPad and TabBar. New ones: ScreenHeader, TextField, SelectRow and EmptyState, and ValueField gets a smaller size.
 - **Empty:** without routines, "Rutinas" says how to start. A routine without exercises offers to add them. A search without results offers to create the exercise.
-- **Error:** the forms say what to change next to the field. If the database does not open, one screen says so and offers to try again.
+- **Error:** the forms say what to change next to the field. If a change cannot be saved, a dialog says so and the view stays as it was. If the database does not open, one screen says so and offers to try again.
 - **Loading, offline, permission denied:** N/A, everything is read from the phone at once.
 - Forms are saved with a button. Going back leaves them as they were.
 

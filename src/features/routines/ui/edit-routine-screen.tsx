@@ -10,6 +10,7 @@ import { Button, IconButton } from '@/shared/ui/button';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { TextField } from '@/shared/ui/text-field';
+import { trySave } from '@/shared/ui/try-save';
 
 import {
   copyRoutine,
@@ -37,14 +38,19 @@ export function EditRoutineScreen({ id }: { id: number }) {
   const drop = ({ id: entry, exercise }: RoutineExercise) =>
     Alert.alert(text.dropTitle(exercise.name), text.dropDetail, [
       { text: text.cancel, style: 'cancel' },
-      { text: text.dropYes, style: 'destructive', onPress: () => removeExercise(db, entry) },
+      {
+        text: text.dropYes,
+        style: 'destructive',
+        onPress: () => trySave(() => removeExercise(db, entry)),
+      },
     ]);
 
-  const copy = () => {
-    const copied = copyRoutine(db, id, text.copyName(routine.name));
-    router.dismissTo('/');
-    router.push({ pathname: '/routine/[id]', params: { id: copied } });
-  };
+  const copy = () =>
+    trySave(() => {
+      const copied = copyRoutine(db, id, text.copyName(routine.name));
+      router.dismissTo('/');
+      router.push({ pathname: '/routine/[id]', params: { id: copied } });
+    });
 
   const remove = () =>
     Alert.alert(text.removeTitle(routine.name), text.removeDetail, [
@@ -54,7 +60,7 @@ export function EditRoutineScreen({ id }: { id: number }) {
         style: 'destructive',
         onPress: () => {
           router.dismissTo('/');
-          deleteRoutine(db, id);
+          trySave(() => deleteRoutine(db, id));
         },
       },
     ]);
@@ -71,7 +77,10 @@ export function EditRoutineScreen({ id }: { id: number }) {
             error={empty ? text.noName : undefined}
           />
           {!empty && name.trim() !== routine.name && (
-            <Button label={text.saveName} onPress={() => renameRoutine(db, id, name)} />
+            <Button
+              label={text.saveName}
+              onPress={() => trySave(() => renameRoutine(db, id, name))}
+            />
           )}
         </View>
         {exercises.map((entry, index) => {
@@ -85,13 +94,13 @@ export function EditRoutineScreen({ id }: { id: number }) {
                 icon="up"
                 accessibilityLabel={text.up(exercise.name)}
                 disabled={index === 0}
-                onPress={() => moveExercise(db, entryId, 'up')}
+                onPress={() => trySave(() => moveExercise(db, entryId, 'up'))}
               />
               <IconButton
                 icon="down"
                 accessibilityLabel={text.down(exercise.name)}
                 disabled={index === exercises.length - 1}
-                onPress={() => moveExercise(db, entryId, 'down')}
+                onPress={() => trySave(() => moveExercise(db, entryId, 'down'))}
               />
               <IconButton
                 icon="trash"

@@ -27,6 +27,8 @@ export const text = {
   name: 'Nombre',
   muscle: 'Grupo muscular',
   measure: 'Se mide en',
+  measureInUse: (measure: string) =>
+    `${measure}. No se puede cambiar mientras esté en una rutina.`,
   sides: 'Cómo se hace',
   bothSides: 'Los dos lados a la vez',
   perSide: 'Un lado y luego el otro',

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
 import { EmptyState } from '@/shared/ui/empty-state';
+import { Screen } from '@/shared/ui/screen';
 
 import type { Database } from './database';
 import { openDatabase } from './open-database';
@@ -33,12 +34,14 @@ export function DatabaseProvider({ children, open = openDatabase }: Props) {
 
   if (!db) {
     return (
-      <EmptyState
-        title={text.title}
-        detail={text.detail}
-        action={text.retry}
-        onAction={() => setDb(attempt())}
-      />
+      <Screen>
+        <EmptyState
+          title={text.title}
+          detail={text.detail}
+          action={text.retry}
+          onAction={() => setDb(attempt())}
+        />
+      </Screen>
     );
   }
   return <DatabaseContext value={db}>{children}</DatabaseContext>;

@@ -25,11 +25,15 @@ R-11: The user SHALL be able to filter the library by text and by muscle group. 
 - **THEN** the list says so and offers to create an exercise with the text that was typed
 
 ### Requirement: Own exercises
-R-12: The user SHALL be able to create and change exercises, each with a name, a muscle group, whether it is measured in repetitions or seconds and whether it is done one side at a time. Two exercises SHALL NOT have the same name.
+R-12: The user SHALL be able to create and change exercises, each with a name, a muscle group, whether it is measured in repetitions or seconds and whether it is done one side at a time. Two exercises SHALL NOT have the same name. The measure SHALL NOT change while a routine uses the exercise, because its goals would mean something else.
 
 #### Scenario: Name in use
 - **WHEN** the user saves an exercise named "pullover" and "Pullover" exists
 - **THEN** it is not saved and the form says "Ya tienes un ejercicio con ese nombre"
+
+#### Scenario: Measure in use
+- **WHEN** the user opens an exercise that a routine uses
+- **THEN** the form says how it is measured and that it cannot be changed
 
 ### Requirement: Deleting an exercise
 R-13: The user SHALL be able to delete an exercise after confirming it. The app SHALL NOT delete one that a routine uses.

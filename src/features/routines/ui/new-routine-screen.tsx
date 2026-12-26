@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { TextField } from '@/shared/ui/text-field';
+import { trySave } from '@/shared/ui/try-save';
 
 import { createRoutine } from '../data/routine-store';
 import { text } from './text';
@@ -21,8 +22,10 @@ export function NewRoutineScreen() {
   const create = () => {
     setChecked(true);
     if (empty) return;
-    const id = createRoutine(db, name);
-    router.replace({ pathname: '/routine/[id]', params: { id } });
+    trySave(() => {
+      const id = createRoutine(db, name);
+      router.replace({ pathname: '/routine/[id]', params: { id } });
+    });
   };
 
   return (

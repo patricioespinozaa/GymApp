@@ -9,10 +9,12 @@ interface Props {
   children: ReactNode;
   /** Stays at the bottom, within reach of the thumb, above the keyboard and the system bar. */
   footer?: ReactNode;
+  /** The tab bar is below and leaves the space of the system bar. */
+  inTabs?: boolean;
 }
 
-/** Ground of a view. What scrolls goes inside, and ends above the system bar by itself. */
-export function Screen({ children, footer }: Props) {
+/** Ground of a view. Everything in it stays above the system bar. */
+export function Screen({ children, footer, inTabs = false }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -21,8 +23,10 @@ export function Screen({ children, footer }: Props) {
       style={[styles.screen, { backgroundColor: colors.bg }]}
     >
       {children}
-      {footer && (
+      {footer ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + space.l }]}>{footer}</View>
+      ) : (
+        !inTabs && <View testID="system-bar-space" style={{ height: insets.bottom }} />
       )}
     </KeyboardAvoidingView>
   );

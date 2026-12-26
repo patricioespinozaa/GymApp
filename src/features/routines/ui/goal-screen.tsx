@@ -10,6 +10,7 @@ import { FieldError } from '@/shared/ui/field-error';
 import { NumberPad, ValueField } from '@/shared/ui/number-pad';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
+import { trySave } from '@/shared/ui/try-save';
 
 import { getRoutine, saveGoal } from '../data/routine-store';
 import { readEntry, toEntry, type GoalField, type GoalProblem } from '../domain/goal-entry';
@@ -42,8 +43,7 @@ function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise })
       setProblem(read.problem);
       return;
     }
-    saveGoal(db, id, read.goal);
-    router.back();
+    if (trySave(() => saveGoal(db, id, read.goal))) router.back();
   };
 
   const field = (name: GoalField, label: string, unit?: string) => (

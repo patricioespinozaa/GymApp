@@ -11,9 +11,16 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { TextField } from '@/shared/ui/text-field';
+import { trySave } from '@/shared/ui/try-save';
 
 import { deleteExercise, listExercises, routinesWith, saveExercise } from '../data/exercise-store';
-import { checkName, MUSCLES, type ExerciseDraft, type Measure } from '../domain/exercise';
+import {
+  checkName,
+  MUSCLES,
+  type Exercise,
+  type ExerciseDraft,
+  type Measure,
+} from '../domain/exercise';
 import { measureNames, muscleNames, text } from './text';
 
 function Choice({ title, children }: { title: string; children: ReactNode }) {
@@ -37,6 +44,7 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   const db = useDatabase();
   const library = useStored(listExercises);
   const saved = library.find((exercise) => exercise.id === id);
+  const routines = useStored((from) => (id === undefined ? [] : routinesWith(from, id)));
   const [draft, setDraft] = useState<ExerciseDraft>(
     saved ?? { name, muscle: 'chest', measure: 'reps', perSide: false },
   );
@@ -56,27 +64,24 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   }
 
   const save = () => {
-    setChecked(true);
-    if (problem) return;
-    // Left first: this view would find its own name taken for a moment.
-    router.back();
-    saveExercise(db, draft, id);
+    // Off when it is saved: until it closes, the form finds its own name in the library.
+    setChecked(problem !== null);
+    if (!problem && trySave(() => saveExercise(db, draft, id))) router.back();
   };
 
-  const remove = (exerciseId: number) => {
-    const routines = routinesWith(db, exerciseId);
+  const remove = (exercise: Exercise) => {
     if (routines.length > 0) {
       Alert.alert(text.inUseTitle, text.inUseDetail(routines), [{ text: text.ok }]);
       return;
     }
-    Alert.alert(text.removeTitle(draft.name), text.removeDetail, [
+    Alert.alert(text.removeTitle(exercise.name), text.removeDetail, [
       { text: text.cancel, style: 'cancel' },
       {
         text: text.removeYes,
         style: 'destructive',
         onPress: () => {
           router.back();
-          deleteExercise(db, exerciseId);
+          trySave(() => deleteExercise(db, exercise.id));
         },
       },
     ]);
@@ -105,14 +110,18 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
             ))}
           </Choice>
           <Choice title={text.measure}>
-            {(Object.keys(measureNames) as Measure[]).map((measure) => (
-              <Chip
-                key={measure}
-                label={measureNames[measure]}
-                selected={draft.measure === measure}
-                onPress={() => change({ measure })}
-              />
-            ))}
+            {routines.length > 0 ? (
+              <AppText color="inkMuted">{text.measureInUse(measureNames[draft.measure])}</AppText>
+            ) : (
+              (Object.keys(measureNames) as Measure[]).map((measure) => (
+                <Chip
+                  key={measure}
+                  label={measureNames[measure]}
+                  selected={draft.measure === measure}
+                  onPress={() => change({ measure })}
+                />
+              ))
+            )}
           </Choice>
           <Choice title={text.sides}>
             {[false, true].map((perSide) => (
@@ -129,7 +138,7 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
               label={text.remove}
               kind="danger"
               icon="trash"
-              onPress={() => remove(saved.id)}
+              onPress={() => remove(saved)}
             />
           )}
         </View>

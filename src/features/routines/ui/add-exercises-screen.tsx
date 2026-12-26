@@ -2,18 +2,21 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ExerciseBrowser, type Exercise } from '@/features/exercises';
-import { useDatabase } from '@/shared/platform/stored';
+import { useDatabase, useStored } from '@/shared/platform/stored';
 import { Button } from '@/shared/ui/button';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { SelectRow } from '@/shared/ui/select-row';
+import { trySave } from '@/shared/ui/try-save';
 
-import { addExercises } from '../data/routine-store';
+import { addExercises, getRoutine } from '../data/routine-store';
+import { GoneState } from './gone-state';
 import { text } from './text';
 
 /** The library, to choose several exercises. They are added in the order of the presses. */
 export function AddExercisesScreen({ id }: { id: number }) {
   const db = useDatabase();
+  const routine = useStored((from) => getRoutine(from, id));
   const [chosen, setChosen] = useState<Exercise[]>([]);
   const isChosen = (exercise: Exercise) => chosen.some((one) => one.id === exercise.id);
   const toggle = (exercise: Exercise) =>
@@ -24,9 +27,10 @@ export function AddExercisesScreen({ id }: { id: number }) {
     );
 
   const add = () => {
-    addExercises(db, id, chosen);
-    router.back();
+    if (trySave(() => addExercises(db, id, chosen))) router.back();
   };
+
+  if (!routine) return <GoneState title={text.goneTitle} />;
 
   return (
     <Screen
