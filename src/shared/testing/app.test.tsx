@@ -8,7 +8,32 @@ import { testDatabase } from './test-database';
 let mockDb: Database;
 const mockOpen = jest.fn(() => mockDb);
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('@/shared/platform/open-database', () => ({ openDatabase: () => mockOpen() }));
+jest.mock('@/shared/platform/open-database', () => ({
+  openDatabase: () => mockOpen(),
+  withScratchDatabase: (task: (db: unknown) => unknown) =>
+    task(jest.requireActual('./test-database').emptyDatabase()),
+}));
+
+const mockShare = jest.fn();
+jest.mock('expo-sharing', () => ({ shareAsync: (uri: string) => mockShare(uri) }));
+/** Content of the last file that was written, which is also the one that is picked. */
+let mockFile: string | null = null;
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: 'cache' },
+  File: class {
+    static async pickFileAsync(): Promise<object> {
+      return { result: mockFile === null ? null : { text: async () => mockFile } };
+    }
+    uri: string;
+    constructor(...parts: string[]) {
+      this.uri = parts.join('/');
+    }
+    create() {}
+    writeSync(content: string) {
+      mockFile = content;
+    }
+  },
+}));
 
 const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
@@ -25,6 +50,8 @@ const open = (initialUrl = '/') => renderRouter('./src/app', { initialUrl });
 
 beforeEach(() => {
   mockDb = testDatabase();
+  mockFile = null;
+  mockShare.mockReset();
   alert.mockClear();
 });
 
@@ -392,4 +419,57 @@ test('R-19: a workout without a routine takes exercises on the way', async () =>
   expect(visible('30 a 45 segundos por lado · descanso 1:30')).toBe(true);
   await press('button', 'Agregar serie');
   expect(box(4)).toBeTruthy();
+});
+
+describe('backup', () => {
+  beforeEach(async () => {
+    jest.setSystemTime(new Date(2026, 11, 26, 18));
+    await createTorso();
+    await screen.unmount();
+    await open();
+    await press('button', 'Ajustes');
+  });
+
+  test('R-32, R-33: what was exported comes back', async () => {
+    expect(visible('Último archivo creado: nunca')).toBe(true);
+    await press('button', /^Exportar todo/);
+    expect(mockShare).toHaveBeenCalledWith('cache/gymapp-2026-12-26.json');
+    expect(visible('Último archivo creado: 26 dic')).toBe(true);
+
+    mockDb.runSync("UPDATE routine SET name = 'Otra'");
+    await press('button', /^Importar una copia/);
+    expect(alert).toHaveBeenCalledWith(
+      '¿Reemplazar todo lo que hay en la app?',
+      'La copia del 26 dic tiene 1 rutina y 0 entrenamientos. Se pierde lo que hay ahora: 1 rutina y 0 entrenamientos. No se puede deshacer.',
+      expect.anything(),
+    );
+    await answer('Reemplazar');
+    expect(alert.mock.lastCall?.[0]).toBe('Copia importada');
+    await press('button', 'Volver');
+    expect(visible('Torso')).toBe(true);
+    expect(visible('Otra')).toBe(false);
+  });
+
+  test.each([
+    ['R-33', 'hola', 'Este archivo no es una copia de GymApp o está dañado. No ha cambiado nada en la app.'],
+    ['R-34', '{"app":"gymapp","version":99}', 'La copia es de una versión más nueva. Actualiza la app y prueba otra vez. No ha cambiado nada en la app.'],
+  ])('%s: a file that is not valid says why', async (_, content, detail) => {
+    mockFile = content;
+    await press('button', /^Importar una copia/);
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert).toHaveBeenCalledWith('No se pudo importar la copia', detail, expect.anything());
+  });
+
+  test('R-33: picking no file does nothing', async () => {
+    await press('button', /^Importar una copia/);
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  test('R-32: a file that cannot be created says so', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockShare.mockRejectedValue(new Error('no app'));
+    await press('button', /^Exportar todo/);
+    expect(alert.mock.lastCall?.[0]).toBe('No se pudo crear el archivo');
+    log.mockRestore();
+  });
 });

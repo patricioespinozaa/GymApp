@@ -54,6 +54,10 @@ The database has one version and one list of migrations, in `shared/platform/mig
 The stores in each `data/` folder write through `write()`, which saves everything or nothing
 and tells the views. A view reads with `useStored()`, so it never keeps a copy of its own.
 
+`features/backup` takes every table out to a file and puts it back (ADR-0006). A new table is
+in the file without doing anything. A setting of the phone goes in the table `setting`,
+which is left out. A migration also has to work for the data of an old file.
+
 ## Example: saving a set
 
 1. `src/app/workout/[id]/index.tsx` reads the id and shows `WorkoutScreen` from
@@ -66,5 +70,5 @@ Weights are stored in kilograms and converted only when shown.
 
 ## Decisions still open
 
-Each one gets an ADR when the first feature needs it, not before: backup or sync
-between phones, sign-in, Health Connect, languages.
+Each one gets an ADR when the first feature needs it, not before: sync between
+phones, sign-in, Health Connect, languages.

@@ -4,7 +4,7 @@ import { space } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
 
 import { AppText } from './app-text';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 
 interface Props {
   title: string;
@@ -12,12 +12,14 @@ interface Props {
   detail?: string;
   /** Figure on the right, such as "5,5 kg". */
   value?: string;
-  /** Without it the row is only read, and has no arrow. */
+  /** What pressing it does. An arrow, if it opens another view. */
+  icon?: IconName;
+  /** Without it the row is only read, and has no icon. */
   onPress?: () => void;
 }
 
 /** Row of a list. The whole row is the touch area. */
-export function ListRow({ title, detail, value, onPress }: Props) {
+export function ListRow({ title, detail, value, icon = 'next', onPress }: Props) {
   const { colors } = useTheme();
   const content = (
     <>
@@ -30,7 +32,7 @@ export function ListRow({ title, detail, value, onPress }: Props) {
         )}
       </View>
       {value && <AppText variant="numeralM">{value}</AppText>}
-      {onPress && <Icon name="next" color="inkMuted" size={20} />}
+      {onPress && <Icon name={icon} color="inkMuted" size={20} />}
     </>
   );
   const border = { borderBottomColor: colors.line };

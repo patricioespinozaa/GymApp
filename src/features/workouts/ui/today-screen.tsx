@@ -8,7 +8,7 @@ import type { Database } from '@/shared/platform/database';
 import { useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
-import { Button } from '@/shared/ui/button';
+import { Button, IconButton } from '@/shared/ui/button';
 import { ListRow } from '@/shared/ui/list-row';
 import { LitPanel } from '@/shared/ui/panel';
 import { ProgressStrip } from '@/shared/ui/progress-strip';
@@ -114,7 +114,13 @@ export function TodayScreen() {
   return (
     <Screen inTabs>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <ScreenHeader title={text.today} caption={longDate(now)} />
+        <ScreenHeader title={text.today} caption={longDate(now)}>
+          <IconButton
+            icon="settings"
+            accessibilityLabel={text.settings}
+            onPress={() => router.push('/settings')}
+          />
+        </ScreenHeader>
         <View style={styles.next}>
           <NextStep now={now} />
         </View>
