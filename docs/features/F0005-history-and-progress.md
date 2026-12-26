@@ -2,14 +2,14 @@
 
 | field | value |
 |---|---|
-| **Status** | `in progress` |
+| **Status** | `implemented` |
 | **Author** | patricioespinozaa |
 | **Created** | 2026-12-26 |
 | **Modules** | `src/features/workouts/`, `src/shared/ui/`, `src/shared/lib/` |
-| **OpenSpec change** | [`add-history`](../../openspec/changes/add-history/) |
+| **OpenSpec change** | [`add-history`](../../openspec/changes/archive/2026-12-26-add-history/) |
 | **Views** | "Historial", the progress of an exercise |
 | **Issue** | [#11](https://github.com/patricioespinozaa/GymApp/issues/11) |
-| **PR** | pending |
+| **PR** | [#12](https://github.com/patricioespinozaa/GymApp/pull/12) |
 | **Related** | [F0003](F0003-recording-a-workout.md), [F0004](F0004-warm-look.md) |
 
 ## Summary
@@ -28,17 +28,21 @@ Workouts are saved since F0003, but only the last three can be opened. It is the
 
 ## Specification
 
-- **Scope:** [`proposal.md`](../../openspec/changes/add-history/proposal.md)
-- **Requirements and scenarios:** [`specs/`](../../openspec/changes/add-history/specs/)
-- **Design and decisions:** [`design.md`](../../openspec/changes/add-history/design.md)
-- **Tasks and tests:** [`tasks.md`](../../openspec/changes/add-history/tasks.md)
+- **Scope:** [`proposal.md`](../../openspec/changes/archive/2026-12-26-add-history/proposal.md)
+- **Requirements and scenarios:** [`specs/`](../../openspec/changes/archive/2026-12-26-add-history/specs/)
+- **Design and decisions:** [`design.md`](../../openspec/changes/archive/2026-12-26-add-history/design.md)
+- **Tasks and tests:** [`tasks.md`](../../openspec/changes/archive/2026-12-26-add-history/tasks.md)
 
 ## Outcome
 
-Pending.
+- **Delivered:** the workouts of each month, deleting one, and the progress of each exercise with its chart.
+- **Metric:** "Historial", "Mes anterior" and the workout: 3 presses.
+- **Evidence:** 206 tests, and the web export seen at 360 and 430 dp in both themes, with workouts of three months.
+- **Pending debt:** nobody has tried it on a phone yet.
 
 ## History
 
 | date | author | change |
 |---|---|---|
 | 2026-12-26 | patricioespinozaa | created |
+| 2026-12-26 | patricioespinozaa | implemented |
