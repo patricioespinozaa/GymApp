@@ -75,7 +75,12 @@ export function restoreBackup(db: Database, { version, tables }: Backup): void {
 export function currentContents(db: Database): Contents {
   const count = (table: string) =>
     db.getFirstSync<{ rows: number }>(`SELECT count(*) AS rows FROM ${table}`)!.rows;
-  return { routines: count('routine'), workouts: count('workout'), exercises: count('exercise') };
+  return {
+    routines: count('routine'),
+    workouts: count('workout'),
+    exercises: count('exercise'),
+    plates: count('plate') + count('empty_weight'),
+  };
 }
 
 const LAST_FILE = 'last_backup_at';

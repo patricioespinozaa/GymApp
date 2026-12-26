@@ -58,6 +58,9 @@ and tells the views. A view reads with `useStored()`, so it never keeps a copy o
 in the file without doing anything. A setting of the phone goes in the table `setting`,
 which is left out. A migration also has to work for the data of an old file.
 
+What an exercise is loaded on is in the exercise (`load`). `features/plates` works out the plates
+of a weight from it and from the ones of the user.
+
 ## Example: saving a set
 
 1. `src/app/workout/[id]/index.tsx` reads the id and shows `WorkoutScreen` from

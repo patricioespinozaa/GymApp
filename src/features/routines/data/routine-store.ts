@@ -22,7 +22,7 @@ export function listRoutines(db: Database): RoutineSummary[] {
   );
 }
 
-interface ExerciseRow extends Goal, Pick<Exercise, 'name' | 'muscle' | 'measure'> {
+interface ExerciseRow extends Goal, Pick<Exercise, 'name' | 'muscle' | 'measure' | 'load'> {
   id: number;
   exerciseId: number;
   perSide: number;
@@ -35,7 +35,7 @@ export function getRoutine(db: Database, id: number): Routine | null {
   const rows = db.getAllSync<ExerciseRow>(
     `SELECT entry.id, sets, goal_min AS min, goal_max AS max, weight_kg AS weightKg,
       rest_seconds AS restSeconds, exercise.id AS exerciseId, name, muscle, measure,
-      per_side AS perSide
+      load, per_side AS perSide
     FROM routine_exercise AS entry JOIN exercise ON exercise.id = exercise_id
     WHERE routine_id = ? ORDER BY position`,
     id,
@@ -48,6 +48,7 @@ export function getRoutine(db: Database, id: number): Routine | null {
       muscle: row.muscle,
       measure: row.measure,
       perSide: row.perSide === 1,
+      load: row.load,
     },
     goal: {
       sets: row.sets,

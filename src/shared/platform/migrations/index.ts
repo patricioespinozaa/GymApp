@@ -2,11 +2,12 @@ import type { Database } from '../database';
 import { exercisesAndRoutines } from './001-exercises-and-routines';
 import { workouts } from './002-workouts';
 import { settings } from './003-settings';
+import { plates } from './004-plates';
 
 export type Migration = (db: Database) => void;
 
 /** In order. A released migration is never edited: a new one goes at the end. */
-export const migrations: Migration[] = [exercisesAndRoutines, workouts, settings];
+export const migrations: Migration[] = [exercisesAndRoutines, workouts, settings, plates];
 
 /**
  * Takes a database to its latest shape, all steps or none. Throws if a step fails or if a

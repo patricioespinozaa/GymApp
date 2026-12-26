@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { PlatesOfSet } from '@/features/plates';
 import { parseEntry, REPS, WEIGHT } from '@/shared/lib/number-entry';
 import { formatWeight, readWeight } from '@/shared/lib/weight';
 import { useSetting } from '@/shared/platform/settings';
@@ -42,12 +43,12 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
   );
   const [checked, setChecked] = useState(false);
   const amount = parseEntry(values.amount);
+  const weightKg = readWeight(values.weight, unit, set.weightKg);
   const { measure } = exercise;
 
   const save = () => {
     setChecked(true);
     if (!amount) return;
-    const weightKg = readWeight(values.weight, unit, set.weightKg);
     if (trySave(() => recordSet(db, set.id, { weightKg, amount }))) router.back();
   };
   const remove = () => {
@@ -97,6 +98,7 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
               onPress={() => open('amount')}
             />
           </View>
+          <PlatesOfSet weightKg={weightKg} load={exercise.load} />
           {set.previous && (
             <AppText variant="caption" color="inkMuted">
               {text.lastTime(effortText(set.previous, measure, unit))}

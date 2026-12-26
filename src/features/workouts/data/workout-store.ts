@@ -96,7 +96,7 @@ interface WorkoutRow {
   restSeconds: number | null;
 }
 
-interface EntryRow extends Pick<Exercise, 'name' | 'muscle' | 'measure'> {
+interface EntryRow extends Pick<Exercise, 'name' | 'muscle' | 'measure' | 'load'> {
   id: number;
   exerciseId: number;
   turn: number;
@@ -120,7 +120,8 @@ export function getWorkout(db: Database, id: number): Workout | null {
   if (!workout) return null;
   const entries = db.getAllSync<EntryRow>(
     `SELECT entry.id, goal_min AS goalMin, goal_max AS goalMax, rest_seconds AS restSeconds,
-      exercise.id AS exerciseId, name, muscle, measure, turn, entry.per_side AS perSide
+      exercise.id AS exerciseId, name, muscle, measure, load, turn,
+      entry.per_side AS perSide
     FROM workout_exercise AS entry JOIN exercise ON exercise.id = exercise_id
     WHERE workout_id = ? ORDER BY position`,
     id,
@@ -150,6 +151,7 @@ export function getWorkout(db: Database, id: number): Workout | null {
           muscle: entry.muscle,
           measure: entry.measure,
           perSide: entry.perSide === 1,
+          load: entry.load,
         },
         goalMin: entry.goalMin,
         goalMax: entry.goalMax,

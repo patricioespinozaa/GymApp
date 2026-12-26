@@ -13,6 +13,7 @@ function item(change: Partial<Exercise>, itsGoal: Goal = goal): RoutineExercise 
     muscle: 'back',
     measure: 'reps',
     perSide: false,
+    load: 'none',
     ...change,
   };
   return { id: 1, exercise, goal: itsGoal };

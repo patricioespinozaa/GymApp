@@ -16,13 +16,16 @@ export function listExercises(db: Database): Exercise[] {
 
 /** Creates the exercise, or changes the one with `id`. Returns its id. */
 export function saveExercise(db: Database, draft: ExerciseDraft, id?: number): number {
-  const values = [draft.name.trim(), draft.muscle, draft.measure, draft.perSide ? 1 : 0];
+  const { name, muscle, measure, perSide, load } = draft;
+  const values = [name.trim(), muscle, measure, perSide ? 1 : 0, load];
   return write(db, () => {
     if (id === undefined) {
-      const sql = 'INSERT INTO exercise (name, muscle, measure, per_side) VALUES (?, ?, ?, ?)';
+      const sql =
+        'INSERT INTO exercise (name, muscle, measure, per_side, load) VALUES (?, ?, ?, ?, ?)';
       return db.runSync(sql, ...values).lastInsertRowId;
     }
-    const sql = 'UPDATE exercise SET name = ?, muscle = ?, measure = ?, per_side = ? WHERE id = ?';
+    const sql =
+      'UPDATE exercise SET name = ?, muscle = ?, measure = ?, per_side = ?, load = ? WHERE id = ?';
     db.runSync(sql, ...values, id);
     return id;
   });

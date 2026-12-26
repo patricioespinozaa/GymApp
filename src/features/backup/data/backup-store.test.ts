@@ -24,6 +24,8 @@ function fill(db: Database): void {
     INSERT INTO workout (id, routine_id, name, started_at) VALUES (4, 7, 'Torso', 1000);
     INSERT INTO workout_exercise VALUES (5, 4, 2, 1, 1, 0, 8, 12, 90);
     INSERT INTO workout_set VALUES (6, 5, 1, 5.5, 10, 2000), (8, 5, 2, NULL, 9, NULL);
+    INSERT INTO plate VALUES (1, 1.25, 4);
+    INSERT INTO empty_weight VALUES ('bar', 20);
     UPDATE workout SET rest_set_id = 6, rest_ends_at = 92000, rest_seconds = 90;
   `);
 }

@@ -17,7 +17,7 @@ const effort = (weightKg: number | null, amount: number): Effort => ({ weightKg,
 function entry(efforts: Effort[], done: boolean, change: Partial<Exercise> = {}): WorkoutExercise {
   return {
     id: 1,
-    exercise: { id: 1, name: 'Remo', muscle: 'back', measure: 'reps', perSide: false, ...change },
+    exercise: { id: 1, name: 'Remo', muscle: 'back', measure: 'reps', perSide: false, load: 'none', ...change },
     goalMin: 8,
     goalMax: 12,
     restSeconds: 90,

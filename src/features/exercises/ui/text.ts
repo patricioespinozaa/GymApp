@@ -1,4 +1,4 @@
-import type { Measure, Muscle } from '../domain/exercise';
+import type { Load, Measure, Muscle } from '../domain/exercise';
 
 export const muscleNames: Record<Muscle, string> = {
   chest: 'Pecho',
@@ -12,6 +12,13 @@ export const muscleNames: Record<Muscle, string> = {
 };
 
 export const measureNames: Record<Measure, string> = { reps: 'Repeticiones', seconds: 'Segundos' };
+
+export const loadNames: Record<Load, string> = {
+  none: 'No lleva',
+  bar: 'En una barra',
+  one: 'En una mancuerna',
+  two: 'En dos mancuernas',
+};
 
 export const text = {
   title: 'Ejercicios',
@@ -34,6 +41,7 @@ export const text = {
   sides: 'Cómo se hace',
   bothSides: 'Los dos lados a la vez',
   perSide: 'Un lado y luego el otro',
+  load: 'Discos que le pones',
   save: 'Guardar',
   problems: {
     empty: 'Escribe un nombre',
