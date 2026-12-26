@@ -69,7 +69,7 @@ export function ExerciseSets({ workoutId, entry, position, onComplete }: Props) 
             effort={effortText(set, exercise.measure)}
             previous={last(set)}
             state={isDone(set) ? 'done' : set.id === failed ? 'failed' : 'pending'}
-            onEdit={() => edit(set, 'weight')}
+            onEdit={() => edit(set, set.weightKg === null ? 'amount' : 'weight')}
             onToggle={() => toggle(set)}
           />
         ))}

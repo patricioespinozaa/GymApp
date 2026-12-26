@@ -53,7 +53,7 @@ test('R-05: a failed set keeps its values and says what to do', async () => {
 
 test('the values and the box call their own action', async () => {
   await renderRow('pending');
-  await fireEvent.press(screen.getByRole('button', { name: 'Cambiar serie 3: 5,5 × 10' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Cambiar serie 3: 5,5 × 10, antes 5,5 × 9' }));
   expect(onEdit).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByRole('checkbox'));
   expect(onToggle).toHaveBeenCalledTimes(1);

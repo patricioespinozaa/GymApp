@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { formatClock } from '@/shared/lib/format';
 import { useDatabase, useStored } from '@/shared/platform/stored';
@@ -31,6 +31,10 @@ function WorkoutInProgress({ workout }: { workout: Workout }) {
   const { done, total } = countSets(exercises);
   const open =
     exercises.find((entry) => entry.id === opened) ?? currentExercise(exercises) ?? exercises.at(-1);
+  const openId = open?.id;
+  const scroll = useRef<ScrollViewInstance>(null);
+  // Its sets are shown at the top, wherever it was opened from.
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [openId]);
   const others = exercises.filter((entry) => entry !== open);
 
   const add = () => router.push({ pathname: '/workout/[id]/add', params: { id } });
@@ -66,7 +70,7 @@ function WorkoutInProgress({ workout }: { workout: Workout }) {
       <View style={styles.progress}>
         <ProgressStrip parts={progressOf(exercises)} />
       </View>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView ref={scroll} contentContainerStyle={styles.scroll}>
         {open ? (
           <ExerciseSets
             key={open.id}

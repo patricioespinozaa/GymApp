@@ -14,6 +14,8 @@ const dark = {
   surfaceRaised: '#3E2A20',
   /** Hairlines between rows. Decorative: never the edge of a control. */
   line: '#46342A',
+  /** What is left in a progress strip. */
+  track: '#6E5746',
   /** Edges of controls. */
   control: '#9C8778',
   ink: '#F8EFE5',
@@ -36,6 +38,7 @@ const light: Colors = {
   surface: '#FFFCF7',
   surfaceRaised: '#E8DACA',
   line: '#D9C9B8',
+  track: '#C9B19A',
   control: '#7D6858',
   ink: '#1F1814',
   inkMuted: '#66513F',

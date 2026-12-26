@@ -18,7 +18,7 @@ export function ProgressStrip({ parts }: Props) {
       style={styles.row}
     >
       {parts.map((part, index) => (
-        <View key={index} style={[styles.part, { backgroundColor: colors.surfaceRaised }]}>
+        <View key={index} style={[styles.part, { backgroundColor: colors.track }]}>
           <View
             style={[styles.done, { backgroundColor: colors.accentInk, width: `${part * 100}%` }]}
           />

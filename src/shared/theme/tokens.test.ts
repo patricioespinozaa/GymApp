@@ -42,6 +42,13 @@ describe.each(['dark', 'light'] as const)('R-02: contrast in the %s theme', (sch
     expect(contrast(colors[front], colors[ground])).toBeGreaterThanOrEqual(least);
   });
 
+  test('what is left in a progress strip can be seen', () => {
+    for (const ground of [palettes[scheme].bg, lit[scheme].ground[1]]) {
+      expect(contrast(palettes[scheme].track, ground)).toBeGreaterThanOrEqual(1.5);
+    }
+    expect(contrast(palettes[scheme].track, palettes[scheme].accentInk)).toBeGreaterThanOrEqual(3);
+  });
+
   test.each(['ink', 'inkMuted', 'accentInk', 'danger'] as const)(
     '%s on the clearest part of the lit panel is at least 4.5',
     (front) => {

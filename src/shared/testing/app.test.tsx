@@ -220,6 +220,14 @@ describe('a workout', () => {
     expect(visible('Serie 1 de 1')).toBe(true);
   });
 
+  test('R-22: a set without weight is corrected by its repetitions', async () => {
+    await press('button', 'Marcar serie');
+    await press('button', 'Cambiar serie 1: 8 reps');
+    await press('button', '9');
+    await press('button', 'Guardar serie');
+    expect(visible('9 reps')).toBe(true);
+  });
+
   test('R-23: the rest runs, changes and is skipped', async () => {
     expect(screen.queryByRole('button', { name: 'Saltar' })).toBeNull();
     await press('button', 'Marcar serie');

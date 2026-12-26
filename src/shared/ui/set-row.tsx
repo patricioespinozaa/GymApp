@@ -12,7 +12,8 @@ export type SetState = 'pending' | 'done' | 'failed';
 
 const text = {
   previous: (effort: string) => `antes ${effort}`,
-  edit: (set: number, effort: string) => `Cambiar serie ${set}: ${effort}`,
+  edit: (set: number, effort: string, previous?: string) =>
+    `Cambiar serie ${set}: ${effort}${previous ? `, antes ${previous}` : ''}`,
   done: (set: number) => `Serie ${set} hecha`,
   failed: 'No se guardó. Toca la casilla para reintentar.',
 };
@@ -39,7 +40,7 @@ export function SetRow({ number, effort, previous, state, onEdit, onToggle }: Pr
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={text.edit(number, effort)}
+          accessibilityLabel={text.edit(number, effort, previous)}
           onPress={onEdit}
           style={styles.values}
         >
