@@ -21,7 +21,7 @@ See `proposal.md` for the motivation. PlateStack is in the design system since F
 - **The exercise says what is loaded.** Nothing else in the app tells a dumbbell from a machine, and the name is not enough: the user writes it. The starting library is filled in by name in the migration.
 - **With two dumbbells there are four ends,** so each end can only have a quarter of the plates. The weight of the set is the one of each dumbbell, as it was until now.
 - **All the sums are worked out,** from the heaviest plate, and the one with the fewest plates stays. Always taking the heaviest plate that fits is shorter, but misses weights: with 2 and 1,5, it does not find 3.
-- **Weights are compared in grams, with 4 of margin.** A weight that was typed in pounds is not exact in kilograms.
+- **Weights are compared in grams, with 4 of margin.** A weight that was typed in pounds is not exact in kilograms. The plates are added without rounding, or the error would grow with each one.
 - **The empty weights start at 0.** Some people count the bar and some do not. With 0, the weight is the one of the plates.
 - **The plates are in the backup,** because they are the user's and not the phone's. The dialog that imports says so.
 

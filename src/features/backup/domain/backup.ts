@@ -50,6 +50,8 @@ export interface Contents {
   routines: number;
   workouts: number;
   exercises: number;
+  /** Kinds of plates and what the bar and the dumbbells weigh. */
+  plates: number;
 }
 
 export function contentsOf({ tables }: Pick<Backup, 'tables'>): Contents {
@@ -57,6 +59,7 @@ export function contentsOf({ tables }: Pick<Backup, 'tables'>): Contents {
     routines: tables.routine.length,
     workouts: tables.workout?.length ?? 0,
     exercises: tables.exercise.length,
+    plates: (tables.plate?.length ?? 0) + (tables.empty_weight?.length ?? 0),
   };
 }
 

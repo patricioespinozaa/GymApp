@@ -7,6 +7,13 @@ const contents = ({ routines, workouts, exercises }: Contents) =>
     count(workouts, 'entrenamiento', 'entrenamientos'),
   ].join(', ') + ` y ${count(exercises, 'ejercicio', 'ejercicios')}`;
 
+const platesLost = (file: Contents, now: Contents) => {
+  if (now.plates === 0) return '';
+  return file.plates === 0
+    ? ' También se pierden tus discos, porque la copia no los tiene.'
+    : ' Tus discos se cambian por los de la copia.';
+};
+
 const nothingChanged = 'No ha cambiado nada en la app.';
 
 export const text = {
@@ -32,7 +39,7 @@ export const text = {
 
   confirm: '¿Reemplazar todo lo que hay en la app?',
   confirmDetail: (date: string, file: Contents, now: Contents) =>
-    `La copia del ${date} tiene ${contents(file)}. Se pierde lo que hay ahora: ${contents(now)}, y se cambian tus discos. No se puede deshacer.`,
+    `La copia del ${date} tiene ${contents(file)}. Se pierde lo que hay ahora: ${contents(now)}.${platesLost(file, now)} No se puede deshacer.`,
   cancel: 'Cancelar',
   replace: 'Reemplazar',
   imported: 'Copia importada',

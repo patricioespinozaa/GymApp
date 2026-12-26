@@ -444,12 +444,13 @@ describe('backup', () => {
     expect(visible('Último archivo creado: 26 dic')).toBe(true);
 
     const exercises = mockDb.getAllSync('SELECT id FROM exercise').length;
+    mockDb.runSync('INSERT INTO plate (weight_kg, count) VALUES (5, 2)');
     mockDb.runSync("INSERT INTO exercise VALUES (999, 'Mío', 'chest', 'reps', 0, 'none')");
     mockDb.runSync("UPDATE routine SET name = 'Otra'");
     await press('button', /^Importar una copia/);
     expect(alert).toHaveBeenCalledWith(
       '¿Reemplazar todo lo que hay en la app?',
-      `La copia del 26 dic tiene 1 rutina, 0 entrenamientos y ${exercises} ejercicios. Se pierde lo que hay ahora: 1 rutina, 0 entrenamientos y ${exercises + 1} ejercicios, y se cambian tus discos. No se puede deshacer.`,
+      `La copia del 26 dic tiene 1 rutina, 0 entrenamientos y ${exercises} ejercicios. Se pierde lo que hay ahora: 1 rutina, 0 entrenamientos y ${exercises + 1} ejercicios. También se pierden tus discos, porque la copia no los tiene. No se puede deshacer.`,
       expect.anything(),
     );
     await answer('Reemplazar');

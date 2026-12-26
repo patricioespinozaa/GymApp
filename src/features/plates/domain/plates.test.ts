@@ -47,6 +47,10 @@ describe('R-39: plates of each side', () => {
     expect(platesFor(140 * pound, 'bar', owned, empty)).toEqual({
       plates: [45 * pound, 2.5 * pound],
     });
+    const small = some([1.5 * pound, 4], [3 * pound, 2]);
+    expect(platesFor(6 * pound, 'bar', small, none)).toEqual({ plates: [3 * pound] });
+    const ones = platesFor(22 * pound, 'bar', some([pound, 22]), none);
+    expect(ones).toEqual({ plates: Array(11).fill(pound) });
     // 5,5 kg as it is shown in pounds.
     expect(platesFor(12.13 * pound, 'two', mine, none)).toEqual({ plates: [1.5, 1.25] });
   });
