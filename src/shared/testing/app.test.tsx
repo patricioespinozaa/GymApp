@@ -3,6 +3,8 @@ import { Alert, Appearance, Vibration } from 'react-native';
 
 import type { Database } from '@/shared/platform/database';
 
+import { palettes } from '@/shared/theme/tokens';
+
 import { testDatabase } from './test-database';
 
 let mockDb: Database;
@@ -556,6 +558,8 @@ describe('settings', () => {
     apply.mockClear();
     await open();
     expect(apply).toHaveBeenCalledWith('dark');
+    // The phone of the tests is light and has not changed.
+    expect(screen.getByText('Aún no tienes rutinas')).toHaveStyle({ color: palettes.dark.ink });
     apply.mockRestore();
   });
 });

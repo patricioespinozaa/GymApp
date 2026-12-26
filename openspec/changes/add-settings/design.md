@@ -22,7 +22,8 @@ See `proposal.md` for the motivation. The table `setting` belongs to the phone a
 - **Weights are always saved in kilograms.** The unit is applied when showing and typing, so changing it touches no data and a backup means the same in every phone.
 - **A weight that was not touched is not converted back.** 5,5 kg is shown as 12,13 lb, which is 5,502 kg. If the text is the one that was shown, the saved weight stays. Otherwise opening a set and saving it would change it, and could even show a new mark.
 - **The settings live in `shared/platform`,** because routines, workouts and the root of the app read them.
-- **The theme is set with `Appearance.setColorScheme`** and not in our own components, so that dialogs, the keyboard and the system bars change too.
+- **Two weights that are shown the same count as the same.** 12,13 lb is 5,502 kg, and it is not a new mark over 5,5 kg. Marks compare the two decimals that are shown.
+- **The theme goes to our views and to the phone.** Our views take it from the setting, so that the first one is already right. `Appearance.setColorScheme` changes the dialogs, the keyboard and the system bars, a moment later.
 - **A value that is not in the options is read as the default one.** A newer version may have saved it.
 - **The rest is chosen from a list,** which is faster than typing it. The exact rest of an exercise can still be typed in its routine.
 
@@ -54,5 +55,5 @@ The ones that Expo SDK 58 supports.
 
 ## Risks / Trade-offs
 
-- [With a theme other than the one of the phone, the first moment of the app can have the one of the phone] → the setting is applied before the first view is drawn; it has to be seen on a phone.
+- [With a theme other than the one of the phone, the system bars can take a moment to change when the app opens] → it has to be seen on a phone.
 - [A weight in kilograms has decimals in pounds] → it is what was lifted. New weights are typed in pounds and shown as typed.

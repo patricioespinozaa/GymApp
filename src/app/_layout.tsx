@@ -8,8 +8,9 @@ export default function RootLayout() {
   return (
     <AppShell>
       <DatabaseProvider>
-        <ChosenTheme />
-        <Stack screenOptions={{ headerShown: false }} />
+        <ChosenTheme>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ChosenTheme>
       </DatabaseProvider>
     </AppShell>
   );
