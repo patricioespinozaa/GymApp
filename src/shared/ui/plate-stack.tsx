@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatNumber } from '@/shared/lib/format';
+import { formatWeight, type WeightUnit } from '@/shared/lib/weight';
 import { space } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
 
@@ -14,12 +14,16 @@ function plateHeight(kilograms: number): number {
 interface Props {
   /** Plates on one end of the dumbbell, in kilograms, heaviest first. */
   plates: number[];
+  /** Unit of the words. */
+  unit: WeightUnit;
 }
 
 /** Drawing of the plates to load on each end, with their weights in words. */
-export function PlateStack({ plates }: Props) {
+export function PlateStack({ plates, unit }: Props) {
   const { colors } = useTheme();
-  const words = plates.length > 0 ? plates.map(formatNumber).join(' + ') : 'sin discos';
+  const words = plates.length > 0
+      ? plates.map((plate) => formatWeight(plate, unit)).join(' + ')
+      : 'ninguno';
   return (
     <View style={styles.row}>
       <View

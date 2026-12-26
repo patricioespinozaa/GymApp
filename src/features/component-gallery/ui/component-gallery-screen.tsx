@@ -132,7 +132,7 @@ export function ComponentGalleryScreen() {
               onPress={() => setField('reps')}
             />
           </View>
-          <PlateStack plates={[1.5, 1.25]} />
+          <PlateStack plates={[1.5, 1.25]} unit="kg" />
           <NumberPad decimals={field === 'weight'} onKey={type} />
         </Section>
 

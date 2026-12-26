@@ -34,6 +34,7 @@ table plus one, and numbers are never reused.
 | [F0005](features/F0005-history-and-progress.md) | History and progress | implemented | `src/features/workouts/` |
 | [F0006](features/F0006-export-and-import.md) | Export and import | implemented | `src/features/backup/` |
 | [F0007](features/F0007-settings.md) | Unit, rest and theme | implemented | `src/features/settings/` |
+| [F0008](features/F0008-plates.md) | Plates to load | in progress | `src/features/plates/` |
 
 ## Fixes
 

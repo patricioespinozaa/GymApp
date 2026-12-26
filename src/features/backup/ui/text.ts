@@ -32,7 +32,7 @@ export const text = {
 
   confirm: '¿Reemplazar todo lo que hay en la app?',
   confirmDetail: (date: string, file: Contents, now: Contents) =>
-    `La copia del ${date} tiene ${contents(file)}. Se pierde lo que hay ahora: ${contents(now)}. No se puede deshacer.`,
+    `La copia del ${date} tiene ${contents(file)}. Se pierde lo que hay ahora: ${contents(now)}, y se cambian tus discos. No se puede deshacer.`,
   cancel: 'Cancelar',
   replace: 'Reemplazar',
   imported: 'Copia importada',

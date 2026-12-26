@@ -444,12 +444,12 @@ describe('backup', () => {
     expect(visible('Último archivo creado: 26 dic')).toBe(true);
 
     const exercises = mockDb.getAllSync('SELECT id FROM exercise').length;
-    mockDb.runSync("INSERT INTO exercise VALUES (999, 'Mío', 'chest', 'reps', 0)");
+    mockDb.runSync("INSERT INTO exercise VALUES (999, 'Mío', 'chest', 'reps', 0, 'none')");
     mockDb.runSync("UPDATE routine SET name = 'Otra'");
     await press('button', /^Importar una copia/);
     expect(alert).toHaveBeenCalledWith(
       '¿Reemplazar todo lo que hay en la app?',
-      `La copia del 26 dic tiene 1 rutina, 0 entrenamientos y ${exercises} ejercicios. Se pierde lo que hay ahora: 1 rutina, 0 entrenamientos y ${exercises + 1} ejercicios. No se puede deshacer.`,
+      `La copia del 26 dic tiene 1 rutina, 0 entrenamientos y ${exercises} ejercicios. Se pierde lo que hay ahora: 1 rutina, 0 entrenamientos y ${exercises + 1} ejercicios, y se cambian tus discos. No se puede deshacer.`,
       expect.anything(),
     );
     await answer('Reemplazar');
@@ -561,5 +561,68 @@ describe('settings', () => {
     // The phone of the tests is light and has not changed.
     expect(screen.getByText('Aún no tienes rutinas')).toHaveStyle({ color: palettes.dark.ink });
     apply.mockRestore();
+  });
+});
+
+describe('plates', () => {
+  const addPlates = async (weight: string, count: string) => {
+    await press('button', 'Añadir discos');
+    for (const key of weight) await press('button', key === ',' ? 'Coma decimal' : key);
+    await press('button', /^Cuántos tienes/);
+    for (const key of count) await press('button', key);
+    await press('button', 'Guardar');
+  };
+
+  test('R-38: plates are added, and not twice', async () => {
+    await open('/settings');
+    expect(visible('Aún no has añadido ninguno')).toBe(true);
+    await press('button', /^Mis discos/);
+    await addPlates('1,25', '4');
+    expect(visible('1,25 kg')).toBe(true);
+    expect(visible('4 discos')).toBe(true);
+    await addPlates('1,25', '2');
+    expect(visible('Ya tienes discos de ese peso')).toBe(true);
+    await press('button', 'Volver');
+    await press('button', /^La barra/);
+    for (const key of '20') await press('button', key);
+    await press('button', 'Guardar');
+    expect(visible('20 kg')).toBe(true);
+    await press('button', /^1,25 kg/);
+    await press('button', 'Quitar estos discos');
+    expect(visible('1,25 kg')).toBe(false);
+  });
+
+  test('R-39: a set shows its plates while the weight is typed', async () => {
+    await createTorso();
+    await screen.unmount();
+    mockDb.execSync('INSERT INTO plate (weight_kg, count) VALUES (1.25, 4), (1.5, 4)');
+    await open('/routine/1');
+    await press('button', 'Empezar');
+    await press('button', 'Peso, sin peso');
+    // "Pullover" is done with one dumbbell.
+    expect(visible(/Discos por lado/)).toBe(false);
+    for (const key of ['5', 'Coma decimal', '5']) await press('button', key);
+    expect(visible('Discos por lado: 1,5 + 1,25')).toBe(true);
+    await press('button', 'Borrar');
+    await press('button', '6');
+    expect(visible('Con tus discos no sale ese peso. Lo más cerca: 5,5 o 6 kg')).toBe(true);
+  });
+
+  test('R-12, R-39: an exercise says that it takes no plates', async () => {
+    await createTorso();
+    const { id } = mockDb.getFirstSync<{ id: number }>(
+      "SELECT id FROM exercise WHERE name = 'Pullover'",
+    )!;
+    await screen.unmount();
+    mockDb.execSync('INSERT INTO plate (weight_kg, count) VALUES (1.25, 4)');
+    await open(`/exercise/${id}/edit`);
+    await press('button', 'No lleva');
+    await press('button', 'Guardar');
+    await screen.unmount();
+    await open('/routine/1');
+    await press('button', 'Empezar');
+    await press('button', 'Peso, sin peso');
+    await press('button', '5');
+    expect(visible(/Discos por lado|Con tus discos/)).toBe(false);
   });
 });

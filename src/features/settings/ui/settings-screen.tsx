@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { BackupSection } from '@/features/backup';
+import { PlatesRow } from '@/features/plates';
 import { useSetting, type Settings } from '@/shared/platform/settings';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
@@ -30,6 +31,7 @@ export function SettingsScreen() {
             </AppText>
             <SettingRow name="weightUnit" href="/settings/unit" />
             <SettingRow name="restSeconds" href="/settings/rest" />
+            <PlatesRow />
             <SettingRow name="theme" href="/settings/theme" />
           </View>
           <BackupSection />

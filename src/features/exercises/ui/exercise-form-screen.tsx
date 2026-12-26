@@ -22,12 +22,13 @@ import {
 } from '../data/exercise-store';
 import {
   checkName,
+  LOADS,
   MUSCLES,
   type Exercise,
   type ExerciseDraft,
   type Measure,
 } from '../domain/exercise';
-import { measureNames, muscleNames, text } from './text';
+import { loadNames, measureNames, muscleNames, text } from './text';
 
 function Choice({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -53,7 +54,7 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   const routines = useStored((from) => (id === undefined ? [] : routinesWith(from, id)));
   const recorded = useStored((from) => id !== undefined && isRecorded(from, id));
   const [draft, setDraft] = useState<ExerciseDraft>(
-    saved ?? { name, muscle: 'chest', measure: 'reps', perSide: false },
+    saved ?? { name, muscle: 'chest', measure: 'reps', perSide: false, load: 'none' },
   );
   const [checked, setChecked] = useState(false);
   const problem = checkName(
@@ -143,6 +144,16 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
                 label={perSide ? text.perSide : text.bothSides}
                 selected={draft.perSide === perSide}
                 onPress={() => change({ perSide })}
+              />
+            ))}
+          </Choice>
+          <Choice title={text.load}>
+            {LOADS.map((load) => (
+              <Chip
+                key={load}
+                label={loadNames[load]}
+                selected={draft.load === load}
+                onPress={() => change({ load })}
               />
             ))}
           </Choice>

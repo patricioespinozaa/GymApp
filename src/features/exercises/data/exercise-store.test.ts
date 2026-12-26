@@ -8,6 +8,7 @@ const draft: ExerciseDraft = {
   muscle: 'back',
   measure: 'reps',
   perSide: true,
+  load: 'one',
 };
 
 test('R-10: the library starts with exercises of each muscle, without repeated names', () => {
@@ -20,6 +21,15 @@ test('R-10: the library starts with exercises of each muscle, without repeated n
     measure: 'seconds',
     perSide: true,
   });
+});
+
+test('R-12: the starting library says what its plates go on', () => {
+  const library = listExercises(testDatabase());
+  const load = (name: string) => library.find((exercise) => exercise.name === name)?.load;
+  expect(load('Press de banca con barra')).toBe('bar');
+  expect(load('Press inclinado con mancuernas')).toBe('two');
+  expect(load('Press en máquina')).toBe('none');
+  expect(library.filter((exercise) => exercise.load !== 'none')).toHaveLength(28);
 });
 
 test('the library is sorted by name, whatever the accents', () => {

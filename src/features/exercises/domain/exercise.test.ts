@@ -1,9 +1,9 @@
 import { checkName, findExercises, type Exercise } from './exercise';
 
 const library: Exercise[] = [
-  { id: 1, name: 'Copa de tríceps', muscle: 'triceps', measure: 'reps', perSide: false },
-  { id: 2, name: 'Pullover', muscle: 'back', measure: 'reps', perSide: false },
-  { id: 3, name: 'Patada de tríceps', muscle: 'triceps', measure: 'reps', perSide: true },
+  { id: 1, name: 'Copa de tríceps', muscle: 'triceps', measure: 'reps', perSide: false, load: 'none' },
+  { id: 2, name: 'Pullover', muscle: 'back', measure: 'reps', perSide: false, load: 'none' },
+  { id: 3, name: 'Patada de tríceps', muscle: 'triceps', measure: 'reps', perSide: true, load: 'none' },
 ];
 const names = (found: Exercise[]) => found.map((exercise) => exercise.name);
 

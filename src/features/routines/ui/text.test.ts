@@ -9,6 +9,7 @@ const exercise: Exercise = {
   muscle: 'back',
   measure: 'reps',
   perSide: false,
+  load: 'none',
 };
 const goal: Goal = { sets: 3, min: 8, max: 12, weightKg: 5.5, restSeconds: 120 };
 

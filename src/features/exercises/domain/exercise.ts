@@ -14,6 +14,11 @@ export type Muscle = (typeof MUSCLES)[number];
 /** What a set of the exercise counts. */
 export type Measure = 'reps' | 'seconds';
 
+/** What its plates go on: nothing, a bar, one dumbbell or two. */
+export const LOADS = ['none', 'bar', 'one', 'two'] as const;
+
+export type Load = (typeof LOADS)[number];
+
 /** An exercise as the user writes it. */
 export interface ExerciseDraft {
   name: string;
@@ -21,6 +26,7 @@ export interface ExerciseDraft {
   measure: Measure;
   /** Done with one side and then the other, so each set is done twice. */
   perSide: boolean;
+  load: Load;
 }
 
 export interface Exercise extends ExerciseDraft {
