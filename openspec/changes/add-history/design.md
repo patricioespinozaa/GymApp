@@ -21,7 +21,7 @@ See `proposal.md` for the motivation. The tables of F0003 already hold what is n
 | `src/shared/lib/dates.ts` | months | nothing |
 
 - **It lives in `workouts`,** not in a feature of its own. It reads the same tables and uses the same texts and rules, and would have to import almost all of it.
-- **The chart shows the best weight of each session.** An exercise that was never done with weight shows its best repetitions or seconds instead. It is what the marks of the summary compare, so both agree.
+- **The chart shows the best weight of each session.** Until two sessions have weight, it shows the best repetitions or seconds instead. A session without weight among the others is left out, because as 0 kg it would look like a drop. It is what the marks of the summary compare, so both agree.
 - **An own chart with `react-native-svg`.** One line with four marks on its axis does not pay for a library.
 - **The distance between points is the time between sessions,** so a pause is seen as a pause.
 - **The calendar is only read.** The list below it opens the workouts, with rows that are easier to press than a day.

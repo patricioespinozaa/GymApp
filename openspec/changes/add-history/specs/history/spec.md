@@ -32,7 +32,7 @@ R-30: The app SHALL show the best weight and the best set of an exercise, and ea
 - **THEN** the view says that its progress will be there after the first workout
 
 ### Requirement: Chart of an exercise
-R-31: With two sessions or more, the app SHALL draw the best weight of each session over time. If the exercise was never done with weight, it SHALL draw the most repetitions or seconds. The chart SHALL have a text that says the first and the last value with their dates.
+R-31: With two sessions or more, the app SHALL draw the best weight of each session over time, leaving out the ones without weight. Until two sessions have weight, it SHALL draw the most repetitions or seconds of all of them. The chart SHALL have a text that says the first and the last value with their dates.
 
 #### Scenario: Weight that goes up
 - **WHEN** the best weights of two sessions are 4 kg and 5,5 kg
