@@ -10,15 +10,17 @@ interface Props {
   title: string;
   detail?: string;
   selected: boolean;
+  /** Only one row of the list can be chosen. */
+  single?: boolean;
   onToggle: () => void;
 }
 
 /** Row that is chosen or not. The whole row is the touch area. */
-export function SelectRow({ title, detail, selected, onToggle }: Props) {
+export function SelectRow({ title, detail, selected, single = false, onToggle }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
-      accessibilityRole="checkbox"
+      accessibilityRole={single ? 'radio' : 'checkbox'}
       accessibilityState={{ checked: selected }}
       onPress={onToggle}
       style={({ pressed }) => [
@@ -38,6 +40,7 @@ export function SelectRow({ title, detail, selected, onToggle }: Props) {
       <View
         style={[
           styles.box,
+          single && styles.round,
           selected
             ? { backgroundColor: colors.accent, borderColor: colors.accent }
             : { borderColor: colors.control },
@@ -67,4 +70,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 32,
   },
+  round: { borderRadius: radius.full },
 });

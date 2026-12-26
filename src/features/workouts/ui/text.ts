@@ -1,4 +1,5 @@
-import { formatClock, formatMinutes, formatNumber } from '@/shared/lib/format';
+import { formatClock, formatMinutes } from '@/shared/lib/format';
+import { formatWeight, type WeightUnit } from '@/shared/lib/weight';
 import type { SetValue } from '@/shared/ui/current-set';
 
 import {
@@ -89,10 +90,10 @@ export const text = {
   bestSet: 'Mejor serie',
   sessions: 'Sesiones',
   progressTitle: {
-    weight: 'Mejor peso por sesión (kg)',
     reps: 'Más repeticiones por sesión',
     seconds: 'Más segundos por sesión',
   },
+  weightProgressTitle: (unit: WeightUnit) => `Mejor peso por sesión (${unit})`,
   progressLabel: (title: string, first: string, last: string) => `${title}: ${first}, ${last}`,
   oneSession: 'La gráfica aparece desde la segunda sesión.',
   noSessionsTitle: 'Aún no lo has entrenado',
@@ -107,17 +108,25 @@ export const text = {
 type Measure = WorkoutExercise['exercise']['measure'];
 
 /** "5,5 × 10", "12 reps" without weight, "5 × 45 s" */
-export function effortText({ weightKg, amount }: Effort, measure: Measure): string {
+export function effortText(
+  { weightKg, amount }: Effort,
+  measure: Measure,
+  unit: WeightUnit,
+): string {
   if (measure === 'reps' && weightKg === null) return `${amount} reps`;
-  const unit = measure === 'seconds' ? ' s' : '';
-  return `${weightKg === null ? '' : `${formatNumber(weightKg)} × `}${amount}${unit}`;
+  const suffix = measure === 'seconds' ? ' s' : '';
+  return `${weightKg === null ? '' : `${formatWeight(weightKg, unit)} × `}${amount}${suffix}`;
 }
 
 /** Weight and amount of the current set, with what the screen reader says of each. */
-export function setValues({ weightKg, amount }: Effort, measure: Measure): [SetValue, SetValue] {
-  const weight = weightKg === null ? '–' : formatNumber(weightKg);
+export function setValues(
+  { weightKg, amount }: Effort,
+  measure: Measure,
+  unit: WeightUnit,
+): [SetValue, SetValue] {
+  const weight = weightKg === null ? '–' : formatWeight(weightKg, unit);
   return [
-    { label: weightKg === null ? 'Peso, sin peso' : `Peso, ${weight} kg`, text: weight, unit: 'kg' },
+    { label: weightKg === null ? 'Peso, sin peso' : `Peso, ${weight} ${unit}`, text: weight, unit },
     measure === 'reps'
       ? { label: count(amount, 'repetición', 'repeticiones'), text: String(amount) }
       : { label: count(amount, 'segundo', 'segundos'), text: String(amount), unit: 's' },
@@ -134,12 +143,16 @@ export function entryGoalText({ exercise, goalMin, goalMax, restSeconds }: Worko
 }
 
 /** What was done of an exercise: "Reps: 11, 10, 9", and the heaviest weight. */
-export function doneText(sets: Effort[], measure: Measure): { detail: string; value?: string } {
+export function doneText(
+  sets: Effort[],
+  measure: Measure,
+  unit: WeightUnit,
+): { detail: string; value?: string } {
   const amounts = sets.map((set) => set.amount).join(', ');
   const heaviest = bestOf(sets)?.weightKg ?? null;
   return {
     detail: `${measure === 'reps' ? 'Reps' : 'Segundos'}: ${amounts}`,
-    value: heaviest === null ? undefined : `${formatNumber(heaviest)} kg`,
+    value: heaviest === null ? undefined : `${formatWeight(heaviest, unit)} ${unit}`,
   };
 }
 

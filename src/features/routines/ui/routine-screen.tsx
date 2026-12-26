@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
+import { useSetting } from '@/shared/platform/settings';
 import { useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { Button } from '@/shared/ui/button';
@@ -24,6 +25,7 @@ interface Props {
 /** A routine. Pressing an exercise opens its goal. */
 export function RoutineScreen({ id, action }: Props) {
   const routine = useStored((db) => getRoutine(db, id));
+  const unit = useSetting('weightUnit');
   if (!routine) return <GoneState title={text.goneTitle} />;
 
   const { name, exercises } = routine;
@@ -75,7 +77,7 @@ export function RoutineScreen({ id, action }: Props) {
             <ListRow
               title={exercise.name}
               detail={goalText(exercise, goal)}
-              value={weightText(goal)}
+              value={weightText(goal, unit)}
               onPress={() =>
                 router.push({ pathname: '/routine/[id]/goal/[entry]', params: { id, entry } })
               }

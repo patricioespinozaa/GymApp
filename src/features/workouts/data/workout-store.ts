@@ -1,6 +1,7 @@
 import type { Exercise } from '@/features/exercises';
 import { firstGoal, getRoutine, type Goal } from '@/features/routines';
 import type { Database } from '@/shared/platform/database';
+import { getSetting } from '@/shared/platform/settings';
 import { write } from '@/shared/platform/stored';
 
 import { endOf, type Effort, type Workout } from '../domain/workout';
@@ -48,7 +49,7 @@ function insertExercise(
   db: Database,
   workoutId: number,
   { id, measure, perSide }: Exercise,
-  goal: Goal = firstGoal(measure),
+  goal: Goal = firstGoal(measure, getSetting(db, 'restSeconds')),
 ): void {
   const { position, turn } = db.getFirstSync<{ position: number; turn: number }>(
     `SELECT coalesce(max(position), 0) + 1 AS position,

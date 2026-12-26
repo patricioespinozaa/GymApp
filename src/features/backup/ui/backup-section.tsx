@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { shortDate } from '@/shared/lib/dates';
 import { migrations } from '@/shared/platform/migrations';
@@ -8,8 +7,6 @@ import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
 import { ListRow } from '@/shared/ui/list-row';
-import { Screen } from '@/shared/ui/screen';
-import { ScreenHeader } from '@/shared/ui/screen-header';
 
 import { pickBackupFile, shareBackupFile, writeBackupFile } from '../data/backup-file';
 import {
@@ -27,7 +24,8 @@ const say = (title: string, detail: string) => Alert.alert(title, detail, [{ tex
 /** Long enough to draw what is going on, because the database stops the app while it works. */
 const drawn = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-export function SettingsScreen() {
+/** Section of "Ajustes" that takes everything out of the phone and back. */
+export function BackupSection() {
   const db = useDatabase();
   const last = useStored(lastBackupAt);
   const [openedAt] = useState(Date.now);
@@ -83,37 +81,29 @@ export function SettingsScreen() {
   };
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <ScreenHeader title={text.title} onBack={router.back} />
-        <View style={styles.margin}>
-          <AppText variant="heading" accessibilityRole="header">
-            {text.backup}
-          </AppText>
-          <AppText color="inkMuted">{text.detail}</AppText>
-          <ListRow
-            title={text.export}
-            detail={
-              busy === 'export'
-                ? text.exporting
-                : text.last(last === null ? null : shortDate(last, openedAt))
-            }
-            icon="export"
-            onPress={() => void run('export', exportAll)}
-          />
-          <ListRow
-            title={text.import}
-            detail={busy === 'import' ? text.importing : text.importDetail}
-            icon="import"
-            onPress={() => void run('import', importFile)}
-          />
-        </View>
-      </ScrollView>
-    </Screen>
+    <View style={styles.section}>
+      <AppText variant="heading" accessibilityRole="header">
+        {text.backup}
+      </AppText>
+      <AppText color="inkMuted">{text.detail}</AppText>
+      <ListRow
+        title={text.export}
+        detail={
+          busy === 'export'
+            ? text.exporting
+            : text.last(last === null ? null : shortDate(last, openedAt))
+        }
+        icon="export"
+        onPress={() => void run('export', exportAll)}
+      />
+      <ListRow
+        title={text.import}
+        detail={busy === 'import' ? text.importing : text.importDetail}
+        icon="import"
+        onPress={() => void run('import', importFile)}
+      />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { paddingBottom: space.xl },
-  margin: { gap: space.xs, paddingHorizontal: space.l },
-});
+const styles = StyleSheet.create({ section: { gap: space.xs } });

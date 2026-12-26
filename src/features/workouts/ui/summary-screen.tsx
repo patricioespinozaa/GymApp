@@ -3,6 +3,8 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { longDate } from '@/shared/lib/dates';
 import { formatMinutes, formatThousands } from '@/shared/lib/format';
+import { inUnit } from '@/shared/lib/weight';
+import { useSetting } from '@/shared/platform/settings';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
@@ -34,6 +36,7 @@ interface Props {
 /** What was done in a finished workout. */
 export function SummaryScreen({ workout, finishedAt }: Props) {
   const db = useDatabase();
+  const unit = useSetting('weightUnit');
   const { id, name, startedAt, exercises } = workout;
   const remove = () =>
     Alert.alert(text.removeWorkoutTitle, text.removeWorkoutDetail, [
@@ -64,7 +67,11 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
             label={text.duration}
           />
           <Stat value={String(countSets(exercises).done)} label={text.sets} />
-          <Stat value={formatThousands(volumeKg(exercises))} unit="kg" label={text.volume} />
+          <Stat
+            value={formatThousands(inUnit(volumeKg(exercises), unit))}
+            unit={unit}
+            label={text.volume}
+          />
         </View>
         {marks.length > 0 && (
           <LitPanel style={styles.marks}>
@@ -79,7 +86,7 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
                 <AppText variant="heading" style={styles.name}>
                   {exercise.name}
                 </AppText>
-                <AppText variant="numeralL">{effortText(best, exercise.measure)}</AppText>
+                <AppText variant="numeralL">{effortText(best, exercise.measure, unit)}</AppText>
               </View>
             ))}
           </LitPanel>
@@ -89,7 +96,11 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
             {text.exercises}
           </AppText>
           {exercises.map((entry) => (
-            <ListRow key={entry.id} title={entry.exercise.name} {...doneText(entry.sets, entry.exercise.measure)} />
+            <ListRow
+              key={entry.id}
+              title={entry.exercise.name}
+              {...doneText(entry.sets, entry.exercise.measure, unit)}
+            />
           ))}
         </View>
         <View style={styles.remove}>

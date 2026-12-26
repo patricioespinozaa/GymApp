@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { REPS, WEIGHT, type NumberFormat } from '@/shared/lib/number-entry';
+import { useSetting } from '@/shared/platform/settings';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { Button } from '@/shared/ui/button';
@@ -21,7 +22,7 @@ import { text } from './text';
 
 const formats: Record<GoalField, NumberFormat> = {
   sets: REPS,
-  weightKg: WEIGHT,
+  weight: WEIGHT,
   min: REPS,
   max: REPS,
   restSeconds: REPS,
@@ -29,15 +30,16 @@ const formats: Record<GoalField, NumberFormat> = {
 
 function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise }) {
   const db = useDatabase();
+  const unit = useSetting('weightUnit');
   const { values, active, open, press } = useNumberEntry<GoalField>(
-    toEntry(goal),
+    toEntry(goal, unit),
     'sets',
     formats,
   );
   const [problem, setProblem] = useState<GoalProblem>();
 
   const save = () => {
-    const read = readEntry(values);
+    const read = readEntry(values, unit, goal.weightKg);
     if ('problem' in read) {
       setProblem(read.problem);
       return;
@@ -45,12 +47,12 @@ function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise })
     if (trySave(() => saveGoal(db, id, read.goal))) router.back();
   };
 
-  const field = (name: GoalField, label: string, unit?: string) => (
+  const field = (name: GoalField, label: string, suffix?: string) => (
     <ValueField
       small
       label={label}
       value={values[name]}
-      unit={unit}
+      unit={suffix}
       active={active === name}
       onPress={() => open(name)}
     />
@@ -61,7 +63,7 @@ function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise })
       footer={
         <>
           {problem && <FieldError message={text.problems[problem]} />}
-          <NumberPad decimals={active === 'weightKg'} onKey={(key) => {
+          <NumberPad decimals={active === 'weight'} onKey={(key) => {
               press(key);
               setProblem(undefined);
             }} />
@@ -74,7 +76,7 @@ function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise })
         <View style={styles.form}>
           <View style={styles.row}>
             {field('sets', text.sets)}
-            {field('weightKg', text.weight, 'kg')}
+            {field('weight', text.weight, unit)}
           </View>
           <View style={styles.row}>
             {field('min', text.min[exercise.measure])}

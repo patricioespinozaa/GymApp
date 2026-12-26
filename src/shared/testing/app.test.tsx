@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { Alert, Vibration } from 'react-native';
+import { Alert, Appearance, Vibration } from 'react-native';
 
 import type { Database } from '@/shared/platform/database';
 
@@ -41,7 +41,7 @@ const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 const answer = (label: string) =>
   act(async () => alert.mock.lastCall?.[2]?.find(({ text }) => text === label)?.onPress?.());
 // The views below the one on screen stay mounted, so the last match is the visible one.
-const press = (role: 'button' | 'checkbox' | 'tab', name: string | RegExp) =>
+const press = (role: 'button' | 'checkbox' | 'radio' | 'tab', name: string | RegExp) =>
   fireEvent.press(screen.getAllByRole(role, { name }).at(-1)!);
 const write = (label: string, value: string) =>
   fireEvent.changeText(screen.getAllByLabelText(label).at(-1)!, value);
@@ -482,5 +482,80 @@ describe('backup', () => {
     expect(alert.mock.lastCall?.[0]).toBe('No se pudo crear el archivo');
     expect(visible('Último archivo creado: nunca')).toBe(true);
     log.mockRestore();
+  });
+});
+
+describe('settings', () => {
+  const choose = async (url: string, option: string) => {
+    await open(url);
+    await press('radio', option);
+    await screen.unmount();
+  };
+
+  test('R-35: a set is recorded in pounds, and kilograms come back as they were', async () => {
+    await createTorso();
+    await screen.unmount();
+    mockDb.runSync('UPDATE routine_exercise SET weight_kg = 5.5');
+    await choose('/settings/unit', 'Libras (lb)');
+
+    await open('/routine/1');
+    expect(visible('12,13 lb')).toBe(true);
+    await press('button', 'Empezar');
+    await press('button', 'Peso, 12,13 lb');
+    await press('button', 'Guardar serie');
+    await press('button', 'Peso, 12,13 lb');
+    for (const key of ['4', '5']) await press('button', key);
+    await press('button', 'Guardar serie');
+    expect(visible('45 × 8')).toBe(true);
+    await screen.unmount();
+
+    const weights = mockDb.getAllSync<{ weight_kg: number }>(
+      'SELECT weight_kg FROM workout_set WHERE done_at IS NOT NULL ORDER BY position',
+    );
+    expect(weights[0].weight_kg).toBe(5.5);
+    expect(weights[1].weight_kg).toBeCloseTo(20.41, 2);
+    await choose('/settings/unit', 'Kilogramos (kg)');
+    await open('/workout/1');
+    expect(visible('5,5 × 8')).toBe(true);
+    expect(visible('20,41 × 8')).toBe(true);
+  });
+
+  test('R-36: new exercises get the rest that was chosen, in routines and workouts', async () => {
+    await createTorso();
+    await screen.unmount();
+    await choose('/settings/rest', '2:00');
+    await open('/routine/1/add');
+    await write('Buscar ejercicio', 'Dominadas');
+    await press('checkbox', /^Dominadas/);
+    await press('button', 'Añadir 1 ejercicio');
+    await screen.unmount();
+    const rests = (table: string) =>
+      mockDb
+        .getAllSync<{ rest_seconds: number }>(`SELECT rest_seconds FROM ${table} ORDER BY position`)
+        .map((row) => row.rest_seconds);
+    expect(rests('routine_exercise')).toEqual([90, 90, 120]);
+
+    await open('/');
+    await press('button', 'Entrenamiento libre');
+    await press('button', 'Añadir ejercicios');
+    await press('checkbox', /^Aperturas/);
+    await press('button', 'Añadir 1 ejercicio');
+    expect(rests('workout_exercise')).toEqual([120]);
+  });
+
+  test('R-37: the theme is applied when it is chosen and when the app opens', async () => {
+    const apply = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+    await open('/settings');
+    expect(apply).toHaveBeenLastCalledWith('auto');
+    await press('button', /^Tema/);
+    await press('radio', 'Oscuro');
+    expect(apply).toHaveBeenLastCalledWith('dark');
+    await press('button', 'Volver');
+    expect(visible('Oscuro')).toBe(true);
+    await screen.unmount();
+    apply.mockClear();
+    await open();
+    expect(apply).toHaveBeenCalledWith('dark');
+    apply.mockRestore();
   });
 });

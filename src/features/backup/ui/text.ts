@@ -10,7 +10,6 @@ const contents = ({ routines, workouts, exercises }: Contents) =>
 const nothingChanged = 'No ha cambiado nada en la app.';
 
 export const text = {
-  title: 'Ajustes',
   backup: 'Copia de seguridad',
   detail:
     'Tus datos viven solo en este teléfono. Crea un archivo con todo y guárdalo donde quieras, para no perderlos si cambias de teléfono.',

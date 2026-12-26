@@ -21,6 +21,7 @@ test.each([
 });
 
 test('R-17: the weight', () => {
-  expect(weightText(goal)).toBe('5,5 kg');
-  expect(weightText({ ...goal, weightKg: null })).toBeUndefined();
+  expect(weightText(goal, 'kg')).toBe('5,5 kg');
+  expect(weightText(goal, 'lb')).toBe('12,13 lb');
+  expect(weightText({ ...goal, weightKg: null }, 'kg')).toBeUndefined();
 });

@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
-import { formatNumber } from '@/shared/lib/format';
 import { parseEntry, REPS, WEIGHT } from '@/shared/lib/number-entry';
+import { formatWeight, readWeight } from '@/shared/lib/weight';
+import { useSetting } from '@/shared/platform/settings';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
@@ -30,9 +31,10 @@ interface FormProps {
 
 function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
   const db = useDatabase();
+  const unit = useSetting('weightUnit');
   const { values, active, open, press } = useNumberEntry<SetField>(
     {
-      weight: set.weightKg === null ? '' : formatNumber(set.weightKg),
+      weight: set.weightKg === null ? '' : formatWeight(set.weightKg, unit),
       amount: String(set.amount),
     },
     field,
@@ -45,8 +47,7 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
   const save = () => {
     setChecked(true);
     if (!amount) return;
-    // 0 kg and an empty weight are the same: no extra weight.
-    const weightKg = parseEntry(values.weight) || null;
+    const weightKg = readWeight(values.weight, unit, set.weightKg);
     if (trySave(() => recordSet(db, set.id, { weightKg, amount }))) router.back();
   };
   const remove = () => {
@@ -85,7 +86,7 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
             <ValueField
               label={text.weight}
               value={values.weight}
-              unit="kg"
+              unit={unit}
               active={active === 'weight'}
               onPress={() => open('weight')}
             />
@@ -98,7 +99,7 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
           </View>
           {set.previous && (
             <AppText variant="caption" color="inkMuted">
-              {text.lastTime(effortText(set.previous, measure))}
+              {text.lastTime(effortText(set.previous, measure, unit))}
             </AppText>
           )}
         </View>

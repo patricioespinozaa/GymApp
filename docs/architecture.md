@@ -66,7 +66,10 @@ which is left out. A migration also has to work for the data of an old file.
 3. `data/workout-store.ts` writes the set to the database at once and starts the rest.
 4. `domain/workout.ts` says, in the summary, whether a set is a new mark.
 
-Weights are stored in kilograms and converted only when shown.
+Weights are stored in kilograms and converted only when shown, with `shared/lib/weight.ts`.
+
+What the user can choose is in `shared/platform/settings.ts`, with its options and default
+values. A view reads it with `useSetting()`.
 
 ## Decisions still open
 

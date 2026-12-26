@@ -23,10 +23,10 @@ export interface Routine {
   exercises: RoutineExercise[];
 }
 
-/** Goal of an exercise that has just been added. */
-export function firstGoal(measure: Measure): Goal {
+/** Goal of an exercise that has just been added, with the rest that the user chose. */
+export function firstGoal(measure: Measure, restSeconds: number): Goal {
   const range = measure === 'reps' ? { min: 8, max: 12 } : { min: 30, max: 45 };
-  return { sets: 3, ...range, weightKg: null, restSeconds: 90 };
+  return { sets: 3, ...range, weightKg: null, restSeconds };
 }
 
 export function countSets(exercises: RoutineExercise[]): number {
