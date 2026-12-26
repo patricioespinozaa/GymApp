@@ -9,3 +9,13 @@ export function openDatabase(): Database {
   migrate(db);
   return db;
 }
+
+/** Gives `task` an empty database in memory, which is gone afterwards. */
+export function withScratchDatabase<T>(task: (db: Database) => T): T {
+  const db = openDatabaseSync(':memory:', { useNewConnection: true });
+  try {
+    return task(db);
+  } finally {
+    db.closeSync();
+  }
+}

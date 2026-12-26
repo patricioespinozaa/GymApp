@@ -17,6 +17,7 @@ export const text = {
   resume: 'Seguir entrenando',
 
   today: 'Hoy',
+  settings: 'Ajustes',
   active: 'En curso',
   next: 'Te toca',
   noneTitle: 'Aún no tienes rutinas',

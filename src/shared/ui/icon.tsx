@@ -6,6 +6,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Delete from 'lucide-react-native/icons/delete';
+import Download from 'lucide-react-native/icons/download';
 import Dumbbell from 'lucide-react-native/icons/dumbbell';
 import House from 'lucide-react-native/icons/house';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -15,6 +16,7 @@ import Settings from 'lucide-react-native/icons/settings';
 import Trash from 'lucide-react-native/icons/trash-2';
 import Trophy from 'lucide-react-native/icons/trophy';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import Upload from 'lucide-react-native/icons/upload';
 
 import type { ColorName } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
@@ -29,7 +31,9 @@ const icons = {
   down: ChevronDown,
   dumbbell: Dumbbell,
   edit: Pencil,
+  export: Upload,
   home: House,
+  import: Download,
   next: ChevronRight,
   plus: Plus,
   routines: ClipboardList,

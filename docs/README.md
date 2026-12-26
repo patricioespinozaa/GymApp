@@ -32,6 +32,7 @@ table plus one, and numbers are never reused.
 | [F0003](features/F0003-recording-a-workout.md) | Recording a workout | implemented | `src/features/workouts/` |
 | [F0004](features/F0004-warm-look.md) | Warm look | implemented | `src/shared/`, `src/features/` |
 | [F0005](features/F0005-history-and-progress.md) | History and progress | implemented | `src/features/workouts/` |
+| [F0006](features/F0006-export-and-import.md) | Export and import | implemented | `src/features/backup/` |
 
 ## Fixes
 
@@ -48,6 +49,7 @@ table plus one, and numbers are never reused.
 | [ADR-0003](adr/ADR-0003-local-first-data.md) | Workouts live in a database on the phone | accepted |
 | [ADR-0004](adr/ADR-0004-svg-icons.md) | Icons drawn with react-native-svg | accepted |
 | [ADR-0005](adr/ADR-0005-navigation-bar.md) | System navigation bar styled with expo-navigation-bar | accepted |
+| [ADR-0006](adr/ADR-0006-backup-files.md) | Backup as a file that the user sends | accepted |
 
 ## Research
 
