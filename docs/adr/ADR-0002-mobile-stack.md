@@ -3,7 +3,7 @@
 | field | value |
 |---|---|
 | **Status** | `proposed` |
-| **Date** | {{DATE}} |
+| **Date** | 2026-12-26 |
 | **Author** | patricioespinozaa |
 | **Origin** | project setup |
 

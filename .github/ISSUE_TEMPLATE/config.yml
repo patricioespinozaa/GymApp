@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Feature workflow
-    url: https://github.com/patricioespinozaa/{{REPO}}/blob/main/docs/workflow.md
+    url: https://github.com/patricioespinozaa/GymApp/blob/main/docs/workflow.md
     about: How an issue becomes a merged pull request.
