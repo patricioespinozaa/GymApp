@@ -2,14 +2,14 @@
 
 | field | value |
 |---|---|
-| **Status** | `in progress` |
+| **Status** | `implemented` |
 | **Author** | patricioespinozaa |
 | **Created** | 2026-12-26 |
 | **Modules** | `src/shared/theme/`, `src/shared/ui/`, `src/features/` |
-| **OpenSpec change** | [`restyle-views`](../../openspec/changes/restyle-views/) |
+| **OpenSpec change** | [`restyle-views`](../../openspec/changes/archive/2026-12-26-restyle-views/) |
 | **Views** | all that exist |
 | **Issue** | [#9](https://github.com/patricioespinozaa/GymApp/issues/9) |
-| **PR** | pending |
+| **PR** | [#10](https://github.com/patricioespinozaa/GymApp/pull/10) |
 | **Related** | [F0001](F0001-design-system.md), [F0003](F0003-recording-a-workout.md) |
 
 ## Summary
@@ -28,17 +28,21 @@ The owner asked for a more modern look, or one with the colors of their desk, co
 
 ## Specification
 
-- **Scope:** [`proposal.md`](../../openspec/changes/restyle-views/proposal.md)
-- **Requirements and scenarios:** [`specs/`](../../openspec/changes/restyle-views/specs/)
-- **Design and decisions:** [`design.md`](../../openspec/changes/restyle-views/design.md)
-- **Tasks and tests:** [`tasks.md`](../../openspec/changes/restyle-views/tasks.md)
+- **Scope:** [`proposal.md`](../../openspec/changes/archive/2026-12-26-restyle-views/proposal.md)
+- **Requirements and scenarios:** [`specs/`](../../openspec/changes/archive/2026-12-26-restyle-views/specs/)
+- **Design and decisions:** [`design.md`](../../openspec/changes/archive/2026-12-26-restyle-views/design.md)
+- **Tasks and tests:** [`tasks.md`](../../openspec/changes/archive/2026-12-26-restyle-views/tasks.md)
 
 ## Outcome
 
-Pending.
+- **Delivered:** the approved look in every view, in both themes.
+- **Differences from the design:** the plates to load, the options of an exercise and the days since each routine are not there yet, because they need settings or history.
+- **Evidence:** 188 tests, and the web export seen at 360 and 430 dp in both themes. Large text was simulated there.
+- **Pending debt:** nobody has tried it on a phone yet. The icon of the app is still the one of the template.
 
 ## History
 
 | date | author | change |
 |---|---|---|
 | 2026-12-26 | patricioespinozaa | created |
+| 2026-12-26 | patricioespinozaa | implemented |
