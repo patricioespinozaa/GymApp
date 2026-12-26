@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { pressKey, REPS, WEIGHT, type NumberKey } from '@/shared/lib/number-entry';
+import { REPS, WEIGHT, type NumberFormat } from '@/shared/lib/number-entry';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { Button } from '@/shared/ui/button';
@@ -11,6 +11,7 @@ import { NumberPad, ValueField } from '@/shared/ui/number-pad';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { trySave } from '@/shared/ui/try-save';
+import { useNumberEntry } from '@/shared/ui/use-number-entry';
 
 import { getRoutine, saveGoal } from '../data/routine-store';
 import { readEntry, toEntry, type GoalField, type GoalProblem } from '../domain/goal-entry';
@@ -18,25 +19,23 @@ import type { RoutineExercise } from '../domain/routine';
 import { GoneState } from './gone-state';
 import { text } from './text';
 
+const formats: Record<GoalField, NumberFormat> = {
+  sets: REPS,
+  weightKg: WEIGHT,
+  min: REPS,
+  max: REPS,
+  restSeconds: REPS,
+};
+
 function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise }) {
   const db = useDatabase();
-  const [values, setValues] = useState(() => toEntry(goal));
-  const [active, setActive] = useState<GoalField>('sets');
-  /** The first key after opening a field replaces its value. */
-  const [untouched, setUntouched] = useState(true);
+  const { values, active, open, press } = useNumberEntry<GoalField>(
+    toEntry(goal),
+    'sets',
+    formats,
+  );
   const [problem, setProblem] = useState<GoalProblem>();
 
-  const open = (field: GoalField) => {
-    setActive(field);
-    setUntouched(true);
-  };
-  const press = (key: NumberKey) => {
-    const now = untouched ? '' : values[active];
-    const next = pressKey(now, key, active === 'weightKg' ? WEIGHT : REPS);
-    setValues({ ...values, [active]: next });
-    setUntouched(false);
-    setProblem(undefined);
-  };
   const save = () => {
     const read = readEntry(values);
     if ('problem' in read) {
@@ -62,7 +61,10 @@ function GoalForm({ entry: { id, exercise, goal } }: { entry: RoutineExercise })
       footer={
         <>
           {problem && <FieldError message={text.problems[problem]} />}
-          <NumberPad decimals={active === 'weightKg'} onKey={press} />
+          <NumberPad decimals={active === 'weightKg'} onKey={(key) => {
+              press(key);
+              setProblem(undefined);
+            }} />
           <Button label={text.save} onPress={save} />
         </>
       }

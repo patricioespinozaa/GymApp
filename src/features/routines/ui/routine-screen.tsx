@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { useStored } from '@/shared/platform/stored';
@@ -14,8 +15,14 @@ import { getRoutine } from '../data/routine-store';
 import { GoneState } from './gone-state';
 import { goalText, sizeText, text, weightText } from './text';
 
+interface Props {
+  id: number;
+  /** Main button, for what another feature does with the routine. */
+  action?: ReactNode;
+}
+
 /** A routine. Pressing an exercise opens its goal. */
-export function RoutineScreen({ id }: { id: number }) {
+export function RoutineScreen({ id, action }: Props) {
   const routine = useStored((db) => getRoutine(db, id));
   if (!routine) return <GoneState title={text.goneTitle} />;
 
@@ -46,11 +53,7 @@ export function RoutineScreen({ id }: { id: number }) {
     );
   }
   return (
-    <Screen
-      footer={
-        <Button label={text.addExercises} kind="secondary" icon="plus" onPress={add} />
-      }
-    >
+    <Screen footer={action}>
       <FlatList
         data={exercises}
         keyExtractor={(entry) => String(entry.id)}
@@ -61,6 +64,11 @@ export function RoutineScreen({ id }: { id: number }) {
               {sizeText(exercises)}
             </AppText>
           </>
+        }
+        ListFooterComponent={
+          <View style={styles.add}>
+            <Button label={text.addExercises} kind="secondary" icon="plus" onPress={add} />
+          </View>
         }
         renderItem={({ item: { id: entry, exercise, goal } }) => (
           <View style={styles.margin}>
@@ -82,4 +90,5 @@ export function RoutineScreen({ id }: { id: number }) {
 const styles = StyleSheet.create({
   size: { paddingBottom: space.s, paddingHorizontal: space.l },
   margin: { paddingHorizontal: space.l },
+  add: { paddingHorizontal: space.l, paddingVertical: space.xl },
 });

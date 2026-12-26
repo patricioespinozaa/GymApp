@@ -24,13 +24,15 @@ test('R-08: opening it again changes nothing', () => {
   expect(count()).toBe(before);
 });
 
-test('R-09: data of an older version is kept', () => {
+const older = migrations.slice(1).map((_, index) => index + 1);
+
+test.each(older)('R-09: data of version %i is kept', (version) => {
   const db = emptyDatabase();
-  migrate(db);
+  migrate(db, migrations.slice(0, version));
   db.runSync('INSERT INTO routine (name) VALUES (?)', 'Torso');
-  migrate(db, [...migrations, addNote]);
-  expect(db.getAllSync('SELECT name, note FROM routine')).toEqual([{ name: 'Torso', note: null }]);
-  expect(versionOf(db)).toBe(migrations.length + 1);
+  migrate(db);
+  expect(db.getAllSync('SELECT name FROM routine')).toEqual([{ name: 'Torso' }]);
+  expect(versionOf(db)).toBe(migrations.length);
 });
 
 test('R-09: a migration that fails leaves the database as it was', () => {

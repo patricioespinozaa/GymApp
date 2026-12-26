@@ -4,7 +4,8 @@ import { TabBar, type TabItem } from '@/shared/ui/tab-bar';
 
 /** `key` is the name of the file. */
 const items: TabItem[] = [
-  { key: 'index', label: 'Rutinas', icon: 'routines' },
+  { key: 'index', label: 'Hoy', icon: 'home' },
+  { key: 'routines', label: 'Rutinas', icon: 'routines' },
   { key: 'exercises', label: 'Ejercicios', icon: 'dumbbell' },
 ];
 

@@ -1,5 +1,5 @@
-import { RoutinesScreen } from '@/features/routines';
+import { TodayScreen } from '@/features/workouts';
 
-export default function Routines() {
-  return <RoutinesScreen />;
+export default function Today() {
+  return <TodayScreen />;
 }

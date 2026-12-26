@@ -35,7 +35,12 @@ export function routinesWith(db: Database, id: number): string[] {
   return db.getAllSync<{ name: string }>(sql, id).map((row) => row.name);
 }
 
-/** Throws if a routine uses it. */
+/** Whether a workout has the exercise. */
+export function isRecorded(db: Database, id: number): boolean {
+  return db.getFirstSync('SELECT 1 FROM workout_exercise WHERE exercise_id = ? LIMIT 1', id) !== null;
+}
+
+/** Throws if a routine or a workout uses it. */
 export function deleteExercise(db: Database, id: number): void {
   write(db, () => db.runSync('DELETE FROM exercise WHERE id = ?', id));
 }

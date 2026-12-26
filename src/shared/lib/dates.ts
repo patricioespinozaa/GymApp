@@ -1,0 +1,46 @@
+const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** Days of a week that starts on Monday. */
+export const WEEK_DAYS = [...DAYS.slice(1), DAYS[0]];
+
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** First moment of the day of `time`, `days` later. Both in milliseconds. */
+export function dayStart(time: number, days = 0): number {
+  const date = new Date(time);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days).getTime();
+}
+
+/** First moment of the Monday of that week. */
+export function weekStart(time: number): number {
+  return dayStart(time, -((new Date(time).getDay() + 6) % 7));
+}
+
+/** "Jueves 31 de diciembre" */
+export function longDate(time: number): string {
+  const date = new Date(time);
+  return `${capital(DAYS[date.getDay()])} ${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+}
+
+/** "Hoy", "Ayer", "Martes" for the last week, and then "25 de diciembre". */
+export function recentDate(time: number, now: number): string {
+  if (time >= dayStart(now)) return 'Hoy';
+  if (time >= dayStart(now, -1)) return 'Ayer';
+  const date = new Date(time);
+  if (time >= dayStart(now, -6)) return capital(DAYS[date.getDay()]);
+  return `${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+}

@@ -1,5 +1,5 @@
 import type { Exercise } from '@/features/exercises';
-import { formatClock, formatNumber } from '@/shared/lib/format';
+import { formatClock, formatMinutes, formatNumber } from '@/shared/lib/format';
 
 import type { GoalProblem } from '../domain/goal-entry';
 import { countSets, estimateMinutes, type Goal, type RoutineExercise } from '../domain/routine';
@@ -39,9 +39,6 @@ export const text = {
   removeYes: 'Eliminar',
   cancel: 'Cancelar',
 
-  choose: 'Elige los ejercicios',
-  addChosen: (n: number) => `Añadir ${count(n, 'ejercicio', 'ejercicios')}`,
-
   sets: 'Series',
   weight: 'Peso',
   rest: 'Descanso',
@@ -75,10 +72,7 @@ export function weightText({ weightKg }: Goal): string | undefined {
 
 /** "9 ejercicios · 28 series · cerca de 1 h 30" */
 export function sizeText(exercises: RoutineExercise[]): string {
-  const minutes = estimateMinutes(exercises);
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  const time = hours === 0 ? `${rest} min` : `${hours} h${rest ? ` ${rest}` : ''}`;
+  const time = formatMinutes(estimateMinutes(exercises));
   const sets = count(countSets(exercises), 'serie', 'series');
   return `${text.exercises(exercises.length)} · ${sets} · cerca de ${time}`;
 }
