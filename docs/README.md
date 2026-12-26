@@ -32,7 +32,7 @@ table plus one, and numbers are never reused.
 | [F0003](features/F0003-recording-a-workout.md) | Recording a workout | implemented | `src/features/workouts/` |
 | [F0004](features/F0004-warm-look.md) | Warm look | implemented | `src/shared/`, `src/features/` |
 | [F0005](features/F0005-history-and-progress.md) | History and progress | implemented | `src/features/workouts/` |
-| [F0006](features/F0006-export-and-import.md) | Export and import | in progress | `src/features/backup/` |
+| [F0006](features/F0006-export-and-import.md) | Export and import | implemented | `src/features/backup/` |
 
 ## Fixes
 
