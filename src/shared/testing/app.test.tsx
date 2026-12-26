@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { Alert } from 'react-native';
+import { Alert, Vibration } from 'react-native';
 
 import type { Database } from '@/shared/platform/database';
 
@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 async function createTorso() {
-  await open();
+  await open('/routines');
   await press('button', 'Crear rutina');
   await write('Nombre', 'Torso');
   await press('button', 'Crear rutina');
@@ -48,9 +48,9 @@ test('R-09: it says that the database did not open, and tries again', async () =
   });
   await open();
   expect(visible('No se pudieron abrir tus datos')).toBe(true);
-  expect(visible('Rutinas')).toBe(false);
+  expect(visible('Hoy')).toBe(false);
   await press('button', 'Reintentar');
-  expect(visible('Rutinas')).toBe(true);
+  expect(visible('Hoy')).toBe(true);
   log.mockRestore();
 });
 
@@ -153,4 +153,154 @@ test('R-08: what cannot be saved stays in the form', async () => {
 test.each(['', '/edit', '/add', '/goal/1'])('/routine/99%s says it is gone', async (rest) => {
   await open(`/routine/99${rest}`);
   expect(visible(/ya no (existe|está en la rutina)$/)).toBe(true);
+});
+
+const box = (set: number) => screen.getAllByRole('checkbox', { name: `Serie ${set} hecha` }).at(-1)!;
+
+describe('a workout', () => {
+  beforeEach(async () => {
+    await createTorso();
+    await press('button', 'Empezar');
+  });
+
+  test('R-19, R-21: it goes on after closing the app', async () => {
+    await press('checkbox', 'Serie 1 hecha');
+    expect(box(1)).toBeChecked();
+    await screen.unmount();
+    await open();
+    expect(visible('En curso')).toBe(true);
+    expect(visible(/ · 1 de 6 series$/)).toBe(true);
+    await press('button', 'Seguir entrenando');
+    expect(box(1)).toBeChecked();
+    expect(box(2)).not.toBeChecked();
+  });
+
+  test('R-21: a set that cannot be saved stays not marked and says so', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const run = jest.spyOn(mockDb, 'runSync').mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    await press('checkbox', 'Serie 1 hecha');
+    expect(box(1)).not.toBeChecked();
+    expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(true);
+    run.mockRestore();
+    await press('checkbox', 'Serie 1 hecha');
+    expect(box(1)).toBeChecked();
+    expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(false);
+    log.mockRestore();
+  });
+
+  test('R-22: a set is typed, and its weight passes to the next ones', async () => {
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Peso, sin peso' })[0]);
+    for (const key of ['7', 'Coma decimal', '5']) await press('button', key);
+    await press('button', /^Reps/);
+    await press('button', '0');
+    await press('button', 'Guardar serie');
+    expect(visible('Escribe las repeticiones')).toBe(true);
+    await press('button', '9');
+    await press('button', 'Guardar serie');
+    expect(box(1)).toBeChecked();
+    expect(screen.getAllByRole('button', { name: 'Peso, 7,5 kg' })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: '9 repeticiones' })).toHaveLength(1);
+  });
+
+  test('R-22: a recorded set is removed only after confirming it', async () => {
+    const amounts = () => screen.getAllByRole('button', { name: '8 repeticiones' });
+    await press('checkbox', 'Serie 1 hecha');
+    await fireEvent.press(amounts()[0]);
+    await press('button', 'Quitar serie');
+    expect(alert.mock.lastCall?.[0]).toBe('¿Quitar esta serie?');
+    await answer('Quitar');
+    expect(amounts()).toHaveLength(2);
+    // The one that is not recorded yet goes at once.
+    alert.mockClear();
+    await fireEvent.press(amounts()[0]);
+    await press('button', 'Quitar serie');
+    expect(alert).not.toHaveBeenCalled();
+    expect(amounts()).toHaveLength(1);
+  });
+
+  test('R-23: the rest runs, changes and is skipped', async () => {
+    expect(screen.queryByRole('button', { name: 'Saltar' })).toBeNull();
+    await press('checkbox', 'Serie 1 hecha');
+    expect(visible('1:30')).toBe(true);
+    await press('button', 'Quitar 15 segundos');
+    expect(visible('1:15')).toBe(true);
+    await press('button', 'Saltar');
+    expect(screen.queryByRole('button', { name: 'Saltar' })).toBeNull();
+  });
+
+  test('R-23: the phone vibrates when the rest ends', async () => {
+    const vibrate = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
+    await press('checkbox', 'Serie 1 hecha');
+    // The router's testing library uses fake timers.
+    await act(async () => jest.advanceTimersByTime(89_000));
+    expect(vibrate).not.toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Saltar' })).toBeNull();
+  });
+
+  test('R-24, R-25: finishing asks about the sets left and shows the summary', async () => {
+    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Terminar');
+    expect(alert.mock.lastCall?.[0]).toBe('Quedan 5 series sin marcar');
+    await answer('Terminar');
+    expect(visible(/^Guardado · /)).toBe(true);
+    expect(visible('Reps: 8')).toBe(true);
+    expect(visible('Marca nueva')).toBe(false);
+    await press('button', 'Volver');
+    expect(screen).toHavePathname('/');
+    expect(visible('1 entrenamiento')).toBe(true);
+    expect(visible('Hoy · 1 serie · 1 min')).toBe(true);
+  });
+
+  test('R-20, R-25: the second time shows the last one and its new mark', async () => {
+    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Terminar');
+    await answer('Terminar');
+    await press('button', 'Volver');
+    await act(async () => jest.advanceTimersByTime(60_000));
+    await press('button', 'Empezar');
+    expect(visible('8')).toBe(true);
+    await press('button', '8 repeticiones');
+    await press('button', '9');
+    await press('button', 'Guardar serie');
+    await press('button', 'Terminar');
+    await answer('Terminar');
+    expect(visible('Marca nueva')).toBe(true);
+  });
+
+  test('R-24: a workout without marked sets is discarded', async () => {
+    await press('button', 'Terminar');
+    expect(alert.mock.lastCall?.[0]).toBe('No has marcado ninguna serie');
+    await answer('Descartar');
+    expect(screen).toHavePathname('/');
+    expect(visible('En curso')).toBe(false);
+    expect(visible('Te toca')).toBe(true);
+  });
+
+  test('R-13: an exercise with recorded sets is not deleted', async () => {
+    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Volver');
+    mockDb.runSync('DELETE FROM routine');
+    await press('tab', 'Ejercicios');
+    await write('Buscar ejercicio', 'Pullover');
+    await press('button', /^Pullover/);
+    await press('button', 'Eliminar ejercicio');
+    expect(alert.mock.lastCall?.[0]).toBe('Tiene series guardadas');
+  });
+});
+
+test('R-19: a workout without a routine takes exercises on the way', async () => {
+  await open();
+  await press('button', 'Entrenamiento libre');
+  expect(visible('Elige qué vas a entrenar')).toBe(true);
+  await press('button', 'Añadir ejercicios');
+  await write('Buscar ejercicio', 'Plancha lateral');
+  await press('checkbox', /^Plancha lateral/);
+  await press('button', 'Añadir 1 ejercicio');
+  expect(visible('30 a 45 segundos por lado · descanso 1:30')).toBe(true);
+  await press('button', 'Agregar serie');
+  expect(box(4)).toBeTruthy();
 });

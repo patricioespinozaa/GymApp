@@ -32,7 +32,7 @@ R-21: The app SHALL save each set when it is marked or changed, and SHALL keep t
 - **THEN** "Hoy" offers to go on with the workout, and both sets are marked
 
 ### Requirement: Recording a set
-R-22: The user SHALL be able to change the weight and the repetitions or seconds of a set, add sets and remove them. A new weight SHALL pass to the sets still to do that come after it in the exercise and had the same weight. A set without repetitions or seconds SHALL NOT be marked.
+R-22: The user SHALL be able to change the weight and the repetitions or seconds of a set, add sets and remove them. A new weight SHALL pass to the sets still to do that come after it in the exercise and had the same weight. A set without repetitions or seconds SHALL NOT be marked. The app SHALL ask before removing a marked set.
 
 #### Scenario: More weight
 - **WHEN** three sets have 5 kg and the user records the first one with 5,5 kg

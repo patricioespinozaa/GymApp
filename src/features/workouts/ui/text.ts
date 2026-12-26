@@ -58,6 +58,8 @@ export const text = {
   lastTime: (effort: string) => `La vez anterior: ${effort}`,
   saveSet: 'Guardar serie',
   removeSet: 'Quitar serie',
+  removeSetTitle: '¿Quitar esta serie?',
+  removeSetDetail: 'Ya está guardada. No se puede deshacer.',
   noAmount: { reps: 'Escribe las repeticiones', seconds: 'Escribe los segundos' },
 
   saved: (date: string) => `Guardado · ${date}`,

@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { formatNumber } from '@/shared/lib/format';
 import { parseEntry, REPS, WEIGHT } from '@/shared/lib/number-entry';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
-import { Button } from '@/shared/ui/button';
+import { Button, IconButton } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FieldError } from '@/shared/ui/field-error';
 import { NumberPad, ValueField } from '@/shared/ui/number-pad';
@@ -17,7 +17,7 @@ import { trySave } from '@/shared/ui/try-save';
 import { useNumberEntry } from '@/shared/ui/use-number-entry';
 
 import { getWorkout, recordSet, removeSet } from '../data/workout-store';
-import type { WorkoutExercise, WorkoutSet } from '../domain/workout';
+import { isDone, type WorkoutExercise, type WorkoutSet } from '../domain/workout';
 import { effortText, text } from './text';
 
 export type SetField = 'weight' | 'amount';
@@ -53,6 +53,13 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
     router.back();
     trySave(() => removeSet(db, set.id));
   };
+  const askToRemove = () => {
+    if (!isDone(set)) return remove();
+    Alert.alert(text.removeSetTitle, text.removeSetDetail, [
+      { text: text.cancel, style: 'cancel' },
+      { text: text.remove, style: 'destructive', onPress: remove },
+    ]);
+  };
 
   return (
     <Screen
@@ -66,7 +73,7 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
     >
       <ScrollView>
         <ScreenHeader title={exercise.name} onBack={router.back} compact>
-          <Button label={text.removeSet} kind="quiet" onPress={remove} />
+          <IconButton icon="trash" accessibilityLabel={text.removeSet} onPress={askToRemove} />
         </ScreenHeader>
         <View style={styles.form}>
           <AppText variant="caption" color="inkMuted">
