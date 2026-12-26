@@ -3,6 +3,7 @@ import { addExercises, createRoutine, getRoutine, saveGoal } from '@/features/ro
 import type { Database } from '@/shared/platform/database';
 import { testDatabase } from '@/shared/testing/test-database';
 
+import { firstStart, recentWorkouts, sessionsOf, workoutsBetween } from './history-store';
 import {
   activeWorkoutId,
   addSet,
@@ -13,7 +14,6 @@ import {
   finishWorkout,
   getWorkout,
   lastRoutineId,
-  recentWorkouts,
   recordSet,
   removeFromWorkout,
   removeSet,
@@ -206,4 +206,31 @@ test('R-25, R-26: what the summary and "Hoy" read', () => {
   expect(startsSince(db, START)).toEqual([START]);
   expect(startsSince(db, START + 1)).toEqual([]);
   expect(lastRoutineId(db)).toBe(torso);
+});
+
+test('R-28, R-30: a finished workout is in its month and in the sessions of its exercises', () => {
+  addToWorkout(db, workout, [pick('Pullover')]);
+  const { id } = pick('Pullover');
+  recordSet(db, sets()[0].id, { weightKg: 8, amount: 10 });
+  const again = read().exercises[2].sets[0];
+  recordSet(db, again.id, { weightKg: 6, amount: 15 });
+  expect(sessionsOf(db, id)).toEqual([]);
+  expect(firstStart(db)).toBeNull();
+
+  finishWorkout(db, workout);
+  expect(workoutsBetween(db, START, START + 1)).toMatchObject([{ id: workout, setCount: 2 }]);
+  expect(workoutsBetween(db, START - 1, START)).toEqual([]);
+  expect(firstStart(db)).toBe(START);
+  expect(sessionsOf(db, id)).toEqual([
+    {
+      workoutId: workout,
+      startedAt: START,
+      sets: [
+        { weightKg: 8, amount: 10 },
+        { weightKg: 6, amount: 15 },
+      ],
+    },
+  ]);
+  deleteWorkout(db, workout);
+  expect(sessionsOf(db, id)).toEqual([]);
 });

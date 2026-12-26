@@ -70,6 +70,34 @@ export const text = {
   marks: 'Marcas nuevas',
   exercises: 'Ejercicios',
 
+  removeWorkout: 'Eliminar entrenamiento',
+  removeWorkoutTitle: '¿Eliminar este entrenamiento?',
+  removeWorkoutDetail: 'Se pierden sus series y deja de contar en tu progreso. No se puede deshacer.',
+  removeYes: 'Eliminar',
+
+  history: 'Historial',
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  monthCount: (n: number) => count(n, 'entrenamiento', 'entrenamientos'),
+  monthEmpty: 'Sin entrenamientos este mes',
+  trainedOn: (days: number[]) =>
+    days.length > 0 ? `Días entrenados: ${days.join(', ')}` : 'Ningún día entrenado',
+
+  edit: 'Editar',
+  bestWeight: 'Mejor peso',
+  bestSet: 'Mejor serie',
+  sessions: 'Sesiones',
+  progressTitle: {
+    weight: 'Mejor peso por sesión (kg)',
+    reps: 'Más repeticiones por sesión',
+    seconds: 'Más segundos por sesión',
+  },
+  progressLabel: (title: string, first: string, last: string) => `${title}: ${first}, ${last}`,
+  oneSession: 'La gráfica aparece desde la segunda sesión.',
+  noSessionsTitle: 'Aún no lo has entrenado',
+  noSessionsDetail: 'Aquí verás tu mejor peso y cada sesión después del primer entrenamiento.',
+  goneExerciseTitle: 'Este ejercicio ya no existe',
+
   goneTitle: 'Este entrenamiento ya no existe',
   goneSetTitle: 'Esta serie ya no existe',
   back: 'Volver',
@@ -104,12 +132,12 @@ export function entryGoalText({ exercise, goalMin, goalMax, restSeconds }: Worko
   return `${range} ${unit}${side} · ${rest}`;
 }
 
-/** Marked sets of an exercise: "Reps: 11, 10, 9", and the heaviest weight. */
-export function doneText({ exercise, sets }: WorkoutExercise): { detail: string; value?: string } {
+/** What was done of an exercise: "Reps: 11, 10, 9", and the heaviest weight. */
+export function doneText(sets: Effort[], measure: Measure): { detail: string; value?: string } {
   const amounts = sets.map((set) => set.amount).join(', ');
   const heaviest = bestOf(sets)?.weightKg ?? null;
   return {
-    detail: `${exercise.measure === 'reps' ? 'Reps' : 'Segundos'}: ${amounts}`,
+    detail: `${measure === 'reps' ? 'Reps' : 'Segundos'}: ${amounts}`,
     value: heaviest === null ? undefined : `${formatNumber(heaviest)} kg`,
   };
 }

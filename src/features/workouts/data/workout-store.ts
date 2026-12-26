@@ -314,25 +314,6 @@ export function bestBefore(db: Database, exerciseId: number, time: number): Effo
   );
 }
 
-export interface WorkoutSummary {
-  id: number;
-  name: string;
-  startedAt: number;
-  finishedAt: number;
-  setCount: number;
-}
-
-/** The last finished workouts, newest first. */
-export function recentWorkouts(db: Database, limit: number): WorkoutSummary[] {
-  return db.getAllSync<WorkoutSummary>(
-    `SELECT id, name, started_at AS startedAt, finished_at AS finishedAt,
-      (SELECT count(*) FROM workout_set JOIN workout_exercise AS entry
-        ON entry.id = workout_exercise_id WHERE workout_id = workout.id) AS setCount
-    FROM workout WHERE finished_at IS NOT NULL ORDER BY started_at DESC LIMIT ?`,
-    limit,
-  );
-}
-
 /** Start times of the finished workouts since a time. */
 export function startsSince(db: Database, time: number): number[] {
   const sql = 'SELECT started_at FROM workout WHERE finished_at IS NOT NULL AND started_at >= ?';

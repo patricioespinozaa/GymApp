@@ -41,6 +41,38 @@ export function longDate(time: number): string {
   return `${capital(DAYS[date.getDay()])} ${date.getDate()} de ${MONTHS[date.getMonth()]}`;
 }
 
+/** First moment of the month of `time`, `months` later. */
+export function monthStart(time: number, months = 0): number {
+  const date = new Date(time);
+  return new Date(date.getFullYear(), date.getMonth() + months).getTime();
+}
+
+/** First moment of each day of the month of `time`. */
+export function monthDays(time: number): number[] {
+  const first = monthStart(time);
+  const count = new Date(monthStart(time, 1) - 1).getDate();
+  return Array.from({ length: count }, (_, day) => dayStart(first, day));
+}
+
+/** "Diciembre 2026" */
+export function monthName(time: number): string {
+  const date = new Date(time);
+  return `${capital(MONTHS[date.getMonth()])} ${date.getFullYear()}`;
+}
+
+/** "Jueves 31", for a month that is known. */
+export function dayName(time: number): string {
+  const date = new Date(time);
+  return `${capital(DAYS[date.getDay()])} ${date.getDate()}`;
+}
+
+/** "31 dic", with the year if it is not the one of `now`: "31 dic 2025". */
+export function shortDate(time: number, now: number): string {
+  const [date, year] = [new Date(time), new Date(now).getFullYear()];
+  const day = `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)}`;
+  return date.getFullYear() === year ? day : `${day} ${date.getFullYear()}`;
+}
+
 /** "Hoy", "Ayer", "Martes" for the last week, and then "25 de diciembre". */
 export function recentDate(time: number, now: number): string {
   if (time >= dayStart(now)) return 'Hoy';

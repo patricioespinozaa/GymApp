@@ -92,7 +92,8 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
         text: text.removeYes,
         style: 'destructive',
         onPress: () => {
-          router.back();
+          // The progress of the exercise is below, and has nothing to show any more.
+          router.dismissTo('/exercises');
           trySave(() => deleteExercise(db, exercise.id));
         },
       },

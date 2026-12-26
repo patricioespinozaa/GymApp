@@ -15,10 +15,10 @@ import { ProgressStrip } from '@/shared/ui/progress-strip';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 
+import { recentWorkouts } from '../data/history-store';
 import {
   activeWorkoutId,
   getWorkout,
-  recentWorkouts,
   startsSince,
 } from '../data/workout-store';
 import { trainedDays } from '../domain/today';

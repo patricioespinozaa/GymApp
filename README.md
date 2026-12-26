@@ -5,7 +5,8 @@ It keeps everything on the phone, works without a connection and has no limit of
 or workouts.
 
 Status: in development. Routines can be written and trained, and everything is saved
-on the phone. Past workouts cannot be looked up yet.
+on the phone. Past workouts are found by month, and each exercise shows its progress. Data
+cannot be exported yet.
 
 ## Run it
 

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { longDate } from '@/shared/lib/dates';
 import { formatMinutes, formatThousands } from '@/shared/lib/format';
-import { useStored } from '@/shared/platform/stored';
+import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
@@ -13,8 +13,9 @@ import { LitPanel } from '@/shared/ui/panel';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { Stat } from '@/shared/ui/stat';
+import { trySave } from '@/shared/ui/try-save';
 
-import { bestBefore } from '../data/workout-store';
+import { bestBefore, deleteWorkout } from '../data/workout-store';
 import {
   bestByExercise,
   countSets,
@@ -32,10 +33,23 @@ interface Props {
 
 /** What was done in a finished workout. */
 export function SummaryScreen({ workout, finishedAt }: Props) {
-  const { name, startedAt, exercises } = workout;
-  const marks = useStored((db) =>
+  const db = useDatabase();
+  const { id, name, startedAt, exercises } = workout;
+  const remove = () =>
+    Alert.alert(text.removeWorkoutTitle, text.removeWorkoutDetail, [
+      { text: text.cancel, style: 'cancel' },
+      {
+        text: text.removeYes,
+        style: 'destructive',
+        onPress: () => {
+          router.back();
+          trySave(() => deleteWorkout(db, id));
+        },
+      },
+    ]);
+  const marks = useStored((from) =>
     bestByExercise(exercises).filter(({ exercise, best }) => {
-      const before = bestBefore(db, exercise.id, startedAt);
+      const before = bestBefore(from, exercise.id, startedAt);
       return before && isBetter(best, before);
     }),
   );
@@ -75,8 +89,11 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
             {text.exercises}
           </AppText>
           {exercises.map((entry) => (
-            <ListRow key={entry.id} title={entry.exercise.name} {...doneText(entry)} />
+            <ListRow key={entry.id} title={entry.exercise.name} {...doneText(entry.sets, entry.exercise.measure)} />
           ))}
+        </View>
+        <View style={styles.remove}>
+          <Button label={text.removeWorkout} kind="danger" icon="trash" onPress={remove} />
         </View>
       </ScrollView>
     </Screen>
@@ -84,6 +101,7 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
 }
 
 const styles = StyleSheet.create({
+  remove: { paddingHorizontal: space.l, paddingTop: space.xl },
   scroll: { paddingBottom: space.xl },
   margin: { paddingHorizontal: space.l },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.l, padding: space.l },
