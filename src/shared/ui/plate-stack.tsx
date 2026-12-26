@@ -1,0 +1,52 @@
+import { StyleSheet, View } from 'react-native';
+
+import { formatNumber } from '@/shared/lib/format';
+import { space } from '@/shared/theme/tokens';
+import { useTheme } from '@/shared/theme/use-theme';
+
+import { AppText } from './app-text';
+
+/** Height in dp of a plate: a base, plus a step per kilogram up to the tallest. */
+function plateHeight(kilograms: number): number {
+  return Math.min(20 + kilograms * 16, 60);
+}
+
+interface Props {
+  /** Plates on one end of the dumbbell, in kilograms, heaviest first. */
+  plates: number[];
+}
+
+/** Drawing of the plates to load on each end, with their weights in words. */
+export function PlateStack({ plates }: Props) {
+  const { colors } = useTheme();
+  const words = plates.length > 0 ? plates.map(formatNumber).join(' + ') : 'sin discos';
+  return (
+    <View style={styles.row}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.drawing}
+      >
+        <View style={[styles.bar, styles.inner, { backgroundColor: colors.control }]} />
+        {plates.map((plate, index) => (
+          <View
+            key={index}
+            style={[styles.plate, { backgroundColor: colors.ink, height: plateHeight(plate) }]}
+          />
+        ))}
+        <View style={[styles.bar, styles.outer, { backgroundColor: colors.control }]} />
+      </View>
+      <AppText style={styles.words}>Discos por lado: {words}</AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { alignItems: 'center', flexDirection: 'row', gap: space.l },
+  drawing: { alignItems: 'center', flexDirection: 'row', gap: 3, height: 60 },
+  bar: { height: 8 },
+  inner: { width: 20 },
+  outer: { width: 10 },
+  plate: { borderRadius: 3, width: 12 },
+  words: { flex: 1 },
+});
