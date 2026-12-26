@@ -3,6 +3,7 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Delete from 'lucide-react-native/icons/delete';
 import Dumbbell from 'lucide-react-native/icons/dumbbell';
@@ -11,6 +12,7 @@ import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
 import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
+import Trash from 'lucide-react-native/icons/trash-2';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 
 import type { ColorName } from '@/shared/theme/tokens';
@@ -32,6 +34,8 @@ const icons = {
   routines: ClipboardList,
   search: Search,
   settings: Settings,
+  trash: Trash,
+  up: ChevronUp,
 };
 
 export type IconName = keyof typeof icons;

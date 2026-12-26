@@ -4,6 +4,7 @@ import { radius, size, space } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
 
 import { AppText } from './app-text';
+import { FieldError } from './field-error';
 import { Icon } from './icon';
 
 /** `failed`: the set could not be saved and its values are kept. */
@@ -137,11 +138,8 @@ export function SetRow({ number, previous, values, state, onEdit, onToggle }: Se
         </Pressable>
       </View>
       {state === 'failed' && (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
-          <Icon name="alert" color="danger" size={20} />
-          <AppText variant="caption" color="danger" style={styles.errorText}>
-            {text.failed}
-          </AppText>
+        <View style={styles.error}>
+          <FieldError message={text.failed} />
         </View>
       )}
     </View>
@@ -178,12 +176,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 32,
   },
-  error: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: space.s,
-    paddingBottom: space.m,
-    paddingHorizontal: space.l,
-  },
-  errorText: { flex: 1 },
+  error: { paddingBottom: space.m, paddingHorizontal: space.l },
 });

@@ -62,13 +62,15 @@ interface ValueFieldProps {
   /** Text as typed. Empty shows a dash. */
   value: string;
   unit?: string;
+  /** For forms with several values. */
+  small?: boolean;
   /** Whether the number pad types here. */
   active: boolean;
   onPress: () => void;
 }
 
 /** Large value that the number pad edits. */
-export function ValueField({ label, value, unit, active, onPress }: ValueFieldProps) {
+export function ValueField({ label, value, unit, small, active, onPress }: ValueFieldProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -78,6 +80,7 @@ export function ValueField({ label, value, unit, active, onPress }: ValueFieldPr
       onPress={onPress}
       style={[
         styles.field,
+        small && styles.smallField,
         active
           ? { backgroundColor: colors.surfaceRaised, borderColor: colors.accentInk }
           : { borderColor: colors.control },
@@ -87,7 +90,12 @@ export function ValueField({ label, value, unit, active, onPress }: ValueFieldPr
         {label}
       </AppText>
       <View style={styles.value}>
-        <AppText variant="numeralXl" numberOfLines={1} adjustsFontSizeToFit style={styles.figure}>
+        <AppText
+          variant={small ? 'numeralL' : 'numeralXl'}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={styles.figure}
+        >
           {value || '–'}
         </AppText>
         {unit && (
@@ -117,6 +125,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.l,
     paddingVertical: space.m,
   },
+  smallField: { paddingVertical: space.s },
   value: { alignItems: 'baseline', flexDirection: 'row', gap: space.xs },
   figure: { flexShrink: 1 },
 });

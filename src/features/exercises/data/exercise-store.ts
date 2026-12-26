@@ -1,0 +1,41 @@
+import type { Database } from '@/shared/platform/database';
+import { write } from '@/shared/platform/stored';
+
+import { plain, type Exercise, type ExerciseDraft } from '../domain/exercise';
+
+type Row = Omit<Exercise, 'perSide'> & { per_side: number };
+
+const toExercise = ({ per_side, ...row }: Row): Exercise => ({ ...row, perSide: per_side === 1 });
+
+/** The whole library, by name. */
+export function listExercises(db: Database): Exercise[] {
+  const rows = db.getAllSync<Row>('SELECT * FROM exercise');
+  // Sorted here because SQLite puts accented letters after the "z".
+  return rows.map(toExercise).sort((a, b) => (plain(a.name) < plain(b.name) ? -1 : 1));
+}
+
+/** Creates the exercise, or changes the one with `id`. Returns its id. */
+export function saveExercise(db: Database, draft: ExerciseDraft, id?: number): number {
+  const values = [draft.name.trim(), draft.muscle, draft.measure, draft.perSide ? 1 : 0];
+  return write(db, () => {
+    if (id === undefined) {
+      const sql = 'INSERT INTO exercise (name, muscle, measure, per_side) VALUES (?, ?, ?, ?)';
+      return db.runSync(sql, ...values).lastInsertRowId;
+    }
+    const sql = 'UPDATE exercise SET name = ?, muscle = ?, measure = ?, per_side = ? WHERE id = ?';
+    db.runSync(sql, ...values, id);
+    return id;
+  });
+}
+
+/** Names of the routines that use an exercise. */
+export function routinesWith(db: Database, id: number): string[] {
+  const sql = `SELECT name FROM routine
+    WHERE id IN (SELECT routine_id FROM routine_exercise WHERE exercise_id = ?) ORDER BY id`;
+  return db.getAllSync<{ name: string }>(sql, id).map((row) => row.name);
+}
+
+/** Throws if a routine uses it. */
+export function deleteExercise(db: Database, id: number): void {
+  write(db, () => db.runSync('DELETE FROM exercise WHERE id = ?', id));
+}
