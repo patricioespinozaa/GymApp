@@ -1,8 +1,11 @@
 import type { BackupProblem, Contents } from '../domain/backup';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const contents = ({ routines, workouts }: Contents) =>
-  `${count(routines, 'rutina', 'rutinas')} y ${count(workouts, 'entrenamiento', 'entrenamientos')}`;
+const contents = ({ routines, workouts, exercises }: Contents) =>
+  [
+    count(routines, 'rutina', 'rutinas'),
+    count(workouts, 'entrenamiento', 'entrenamientos'),
+  ].join(', ') + ` y ${count(exercises, 'ejercicio', 'ejercicios')}`;
 
 const nothingChanged = 'No ha cambiado nada en la app.';
 
@@ -14,7 +17,9 @@ export const text = {
   export: 'Exportar todo',
   last: (date: string | null) => `Último archivo creado: ${date ?? 'nunca'}`,
   share: 'Guardar o enviar la copia',
+  exporting: 'Creando el archivo…',
   import: 'Importar una copia',
+  importing: 'Importando…',
   importDetail: 'Reemplaza lo que hay en la app',
 
   exportFailed: 'No se pudo crear el archivo',

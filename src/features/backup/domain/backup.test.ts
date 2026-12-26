@@ -10,7 +10,7 @@ const read = (change: object) => readBackup(JSON.stringify({ ...file, ...change 
 
 test('R-33: a file of the app is read', () => {
   expect(read({})).toEqual(file);
-  expect(contentsOf(file)).toEqual({ routines: 1, workouts: 2 });
+  expect(contentsOf(file)).toEqual({ routines: 1, workouts: 2, exercises: 0 });
 });
 
 test.each([

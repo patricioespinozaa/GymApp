@@ -47,7 +47,7 @@ test('R-32, R-33: everything is the same in another phone', () => {
   expect(Object.values(backup.tables).every((rows) => rows.length > 0)).toBe(true);
   restoreBackup(phone, through(backup));
   expect(createBackup(phone, 5000)).toEqual(backup);
-  expect(currentContents(phone)).toEqual({ routines: 1, workouts: 1 });
+  expect(currentContents(phone)).toMatchObject({ routines: 1, workouts: 1 });
 });
 
 test('R-33: importing twice, over its own data', () => {
@@ -58,14 +58,22 @@ test('R-33: importing twice, over its own data', () => {
 });
 
 test.each([
-  ['points to a row that is not there', { id: 9, workout_exercise_id: 99, position: 1, amount: 8 }],
-  ['has no value where one is needed', { id: 9, workout_exercise_id: 5, position: 3 }],
-  ['has a text in a number', { id: 9, workout_exercise_id: 5, position: 3, amount: 'ocho' }],
+  ['points to a row that is not there', { id: 9, workout_exercise_id: 99, position: 1, weight_kg: null, amount: 8, done_at: null }],
+  ['lacks a column', { id: 9, workout_exercise_id: 5, position: 3, amount: 8, done_at: null }],
+  ['has a text in a number', { id: 9, workout_exercise_id: 5, position: 3, weight_kg: null, amount: 'ocho', done_at: null }],
 ])('R-33: nothing changes if a row %s', (_, row) => {
   const backup = createBackup(old, 5000);
   const before = createBackup(phone, 0);
   backup.tables.workout_set.push(row);
   expect(() => restoreBackup(phone, through(backup))).toThrow();
+  expect(createBackup(phone, 0)).toEqual(before);
+});
+
+test('R-33: nothing changes if a table is missing', () => {
+  const backup = createBackup(old, 5000);
+  const before = createBackup(phone, 0);
+  delete backup.tables.workout_set;
+  expect(() => restoreBackup(phone, through(backup))).toThrow('workout_set');
   expect(createBackup(phone, 0)).toEqual(before);
 });
 
@@ -82,7 +90,7 @@ test('R-34: a file of version 1, without workouts', () => {
   restoreBackup(phone, through(file));
   expect(phone.getAllSync('SELECT name FROM routine')).toEqual([{ name: 'Torso' }]);
   fill(phone);
-  expect(currentContents(phone)).toEqual({ routines: 2, workouts: 1 });
+  expect(currentContents(phone)).toMatchObject({ routines: 2, workouts: 1 });
 });
 
 test('R-32: when the last file was created stays in the phone', () => {

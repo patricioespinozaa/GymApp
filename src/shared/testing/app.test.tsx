@@ -422,6 +422,8 @@ test('R-19: a workout without a routine takes exercises on the way', async () =>
 });
 
 describe('backup', () => {
+  const work = () => act(async () => jest.advanceTimersByTime(100));
+
   beforeEach(async () => {
     jest.setSystemTime(new Date(2026, 11, 26, 18));
     await createTorso();
@@ -433,17 +435,24 @@ describe('backup', () => {
   test('R-32, R-33: what was exported comes back', async () => {
     expect(visible('Último archivo creado: nunca')).toBe(true);
     await press('button', /^Exportar todo/);
-    expect(mockShare).toHaveBeenCalledWith('cache/gymapp-2026-12-26.json');
+    expect(visible('Creando el archivo…')).toBe(true);
+    await press('button', /^Exportar todo/);
+    await work();
+    expect(mockShare.mock.calls).toEqual([['cache/gymapp-2026-12-26.json']]);
     expect(visible('Último archivo creado: 26 dic')).toBe(true);
 
+    const exercises = mockDb.getAllSync('SELECT id FROM exercise').length;
+    mockDb.runSync("INSERT INTO exercise VALUES (999, 'Mío', 'chest', 'reps', 0)");
     mockDb.runSync("UPDATE routine SET name = 'Otra'");
     await press('button', /^Importar una copia/);
     expect(alert).toHaveBeenCalledWith(
       '¿Reemplazar todo lo que hay en la app?',
-      'La copia del 26 dic tiene 1 rutina y 0 entrenamientos. Se pierde lo que hay ahora: 1 rutina y 0 entrenamientos. No se puede deshacer.',
+      `La copia del 26 dic tiene 1 rutina, 0 entrenamientos y ${exercises} ejercicios. Se pierde lo que hay ahora: 1 rutina, 0 entrenamientos y ${exercises + 1} ejercicios. No se puede deshacer.`,
       expect.anything(),
     );
     await answer('Reemplazar');
+    expect(visible('Importando…')).toBe(true);
+    await work();
     expect(alert.mock.lastCall?.[0]).toBe('Copia importada');
     await press('button', 'Volver');
     expect(visible('Torso')).toBe(true);
@@ -469,7 +478,9 @@ describe('backup', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockShare.mockRejectedValue(new Error('no app'));
     await press('button', /^Exportar todo/);
+    await work();
     expect(alert.mock.lastCall?.[0]).toBe('No se pudo crear el archivo');
+    expect(visible('Último archivo creado: nunca')).toBe(true);
     log.mockRestore();
   });
 });

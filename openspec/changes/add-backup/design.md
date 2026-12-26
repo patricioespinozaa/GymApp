@@ -23,16 +23,18 @@ See `proposal.md` for the motivation. ADR-0003 keeps the data on the phone and l
 - **JSON with the rows of each table,** not a copy of the database file. Anyone can open it and take their data elsewhere, and the tests can check it without a phone.
 - **The file says which version of the database wrote it.** An older one is loaded in memory at that version, goes through the same migrations as the app, and only then replaces the data. There is no second way to convert old data.
 - **The replacement is one transaction.** If a row does not fit, everything stays as it was.
+- **All the rows of a table go in one statement.** One for each row takes seconds with years of workouts.
+- **A file has to be whole.** It is refused if it lacks a table or a column that its version has.
 - **The tables are read from the database,** so a new one is in the backup without remembering it. `setting` is left out: it belongs to the phone.
 - **Import replaces, it does not join.** Joining needs a rule for each conflict, and the case to solve is a new phone. The dialog says how much there is on each side.
 - **Any type of file can be picked,** because some apps lose the type of a JSON file. The content is checked instead.
-- **"Último archivo creado"** and not "last copy": Android does not say if the user sent the file.
+- **"Último archivo creado"** and not "last copy": Android does not say if the user sent the file. The date is saved after the share sheet closes without an error.
 
 ### User Experience
 
 - **View:** "Ajustes".
 - **Components:** ScreenHeader, ListRow with an icon of its own, and AppText.
-- **Loading:** N/A: years of workouts are written in less than a second, and the share sheet follows.
+- **Loading:** the row that was pressed says that it is creating the file or importing. Another press does nothing until it ends.
 - **Error:** a dialog says that the file could not be created, that it is not from this app, that a newer version wrote it, or that it could not be read. It always says that nothing changed.
 - **Empty:** without workouts, it can be exported all the same.
 - **Offline:** creating and reading the file needs no connection.
@@ -40,7 +42,7 @@ See `proposal.md` for the motivation. ADR-0003 keeps the data on the phone and l
 
 ### Data and Migrations
 
-Migration 3 creates `setting`, a list of names and values. The existing tables do not change. A test opens data of version 2, and another imports a file of version 1.
+Migration 3 creates `setting`, a list of names and values, and an index on the set that started the rest of a workout. The existing rows do not change. A test opens data of version 2, and another imports a file of version 1.
 
 ### Permissions and Privacy
 

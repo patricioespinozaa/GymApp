@@ -49,10 +49,15 @@ export function readBackup(content: string, latest: number): Backup | BackupProb
 export interface Contents {
   routines: number;
   workouts: number;
+  exercises: number;
 }
 
 export function contentsOf({ tables }: Pick<Backup, 'tables'>): Contents {
-  return { routines: tables.routine.length, workouts: tables.workout?.length ?? 0 };
+  return {
+    routines: tables.routine.length,
+    workouts: tables.workout?.length ?? 0,
+    exercises: tables.exercise.length,
+  };
 }
 
 /** "gymapp-2026-12-26.json", with the date of the phone. */
