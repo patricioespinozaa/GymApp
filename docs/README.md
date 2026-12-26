@@ -29,7 +29,7 @@ table plus one, and numbers are never reused.
 |---|---|---|---|
 | [F0001](features/F0001-design-system.md) | Design system | implemented | `src/shared/` |
 | [F0002](features/F0002-exercises-and-routines.md) | Exercises and routines | implemented | `src/features/exercises/`, `src/features/routines/` |
-| [F0003](features/F0003-recording-a-workout.md) | Recording a workout | in progress | `src/features/workouts/` |
+| [F0003](features/F0003-recording-a-workout.md) | Recording a workout | `implemented` | `src/features/workouts/` |
 
 ## Fixes
 
