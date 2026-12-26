@@ -4,7 +4,6 @@ import { FlatList, StyleSheet, View } from 'react-native';
 
 import { useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
-import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { ListRow } from '@/shared/ui/list-row';
@@ -13,7 +12,8 @@ import { ScreenHeader } from '@/shared/ui/screen-header';
 
 import { getRoutine } from '../data/routine-store';
 import { GoneState } from './gone-state';
-import { goalText, sizeText, text, weightText } from './text';
+import { RoutineFacts } from './routine-facts';
+import { goalText, text, weightText } from './text';
 
 interface Props {
   id: number;
@@ -60,9 +60,9 @@ export function RoutineScreen({ id, action }: Props) {
         ListHeaderComponent={
           <>
             {header}
-            <AppText variant="caption" color="inkMuted" style={styles.size}>
-              {sizeText(exercises)}
-            </AppText>
+            <View style={styles.size}>
+              <RoutineFacts exercises={exercises} />
+            </View>
           </>
         }
         ListFooterComponent={

@@ -8,14 +8,16 @@ export interface RoutineSummary {
   id: number;
   name: string;
   exerciseCount: number;
+  setCount: number;
 }
 
 /** Every routine, in the order in which they were created. */
 export function listRoutines(db: Database): RoutineSummary[] {
   return db.getAllSync<RoutineSummary>(
-    `SELECT id, name,
-      (SELECT count(*) FROM routine_exercise WHERE routine_id = routine.id) AS exerciseCount
-    FROM routine ORDER BY id`,
+    `SELECT routine.id, name, count(entry.id) AS exerciseCount,
+      coalesce(sum(entry.sets), 0) AS setCount
+    FROM routine LEFT JOIN routine_exercise AS entry ON routine_id = routine.id
+    GROUP BY routine.id ORDER BY routine.id`,
   );
 }
 

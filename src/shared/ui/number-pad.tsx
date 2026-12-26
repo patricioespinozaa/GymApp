@@ -83,7 +83,7 @@ export function ValueField({ label, value, unit, small, active, onPress }: Value
         small && styles.smallField,
         active
           ? { backgroundColor: colors.surfaceRaised, borderColor: colors.accentInk }
-          : { borderColor: colors.control },
+          : { backgroundColor: colors.surface, borderColor: colors.control },
       ]}
     >
       <AppText variant="caption" color="inkMuted">
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     minHeight: size.key,
   },
   field: {
-    borderRadius: radius.m,
+    borderRadius: radius.l,
     borderWidth: 2,
     flex: 1,
     paddingHorizontal: space.l,

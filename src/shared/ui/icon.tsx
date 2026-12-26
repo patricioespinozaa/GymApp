@@ -13,6 +13,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
 import Trash from 'lucide-react-native/icons/trash-2';
+import Trophy from 'lucide-react-native/icons/trophy';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 
 import type { ColorName } from '@/shared/theme/tokens';
@@ -35,6 +36,7 @@ const icons = {
   search: Search,
   settings: Settings,
   trash: Trash,
+  trophy: Trophy,
   up: ChevronUp,
 };
 

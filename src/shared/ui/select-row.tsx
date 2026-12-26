@@ -39,7 +39,7 @@ export function SelectRow({ title, detail, selected, onToggle }: Props) {
         style={[
           styles.box,
           selected
-            ? { backgroundColor: colors.accent, borderColor: colors.accentInk }
+            ? { backgroundColor: colors.accent, borderColor: colors.accent }
             : { borderColor: colors.control },
         ]}
       >

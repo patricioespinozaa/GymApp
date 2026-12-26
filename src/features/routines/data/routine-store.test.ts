@@ -32,7 +32,7 @@ beforeEach(() => {
 test('R-14: there can be many routines', () => {
   for (let i = 0; i < 50; i += 1) createRoutine(db, `Rutina ${i}`);
   expect(listRoutines(db)).toHaveLength(51);
-  expect(listRoutines(db)[0]).toEqual({ id: torso, name: 'Torso', exerciseCount: 3 });
+  expect(listRoutines(db)[0]).toEqual({ id: torso, name: 'Torso', exerciseCount: 3, setCount: 9 });
 });
 
 test('R-14: a routine is renamed', () => {

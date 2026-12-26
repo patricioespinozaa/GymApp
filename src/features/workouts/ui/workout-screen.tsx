@@ -1,19 +1,21 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
+import { formatClock } from '@/shared/lib/format';
 import { useDatabase, useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { ListRow } from '@/shared/ui/list-row';
+import { ProgressStrip } from '@/shared/ui/progress-strip';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { trySave } from '@/shared/ui/try-save';
 
 import { deleteWorkout, finishWorkout, getWorkout } from '../data/workout-store';
-import { countSets, currentExercise, minutesBetween, type Workout } from '../domain/workout';
+import { countSets, currentExercise, progressOf, type Workout } from '../domain/workout';
 import { ExerciseSets } from './exercise-sets';
 import { RestBar } from './rest-bar';
 import { SummaryScreen } from './summary-screen';
@@ -22,13 +24,18 @@ import { useNow } from './use-now';
 
 function WorkoutInProgress({ workout }: { workout: Workout }) {
   const db = useDatabase();
-  const now = useNow(10_000);
+  const now = useNow(1000);
   /** Exercise that the user opened. Without it, the one to do now. */
   const [opened, setOpened] = useState<number | null>(null);
   const { id, name, startedAt, rest, exercises } = workout;
   const { done, total } = countSets(exercises);
   const open =
     exercises.find((entry) => entry.id === opened) ?? currentExercise(exercises) ?? exercises.at(-1);
+  const openId = open?.id;
+  const scroll = useRef<ScrollViewInstance>(null);
+  // Its sets are shown at the top, wherever it was opened from.
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [openId]);
+  const others = exercises.filter((entry) => entry !== open);
 
   const add = () => router.push({ pathname: '/workout/[id]/add', params: { id } });
   const discard = () => {
@@ -52,38 +59,47 @@ function WorkoutInProgress({ workout }: { workout: Workout }) {
 
   return (
     <Screen>
-      <ScreenHeader title={name} onBack={router.back} compact>
-        <Button label={text.finish} kind="quiet" onPress={finish} />
+      <ScreenHeader
+        title={formatClock((now - startedAt) / 1000)}
+        caption={name}
+        onBack={router.back}
+        compact
+      >
+        <Button label={text.finish} kind="secondary" onPress={finish} />
       </ScreenHeader>
-      <AppText variant="caption" color="inkMuted" style={styles.margin}>
-        {text.progress(minutesBetween(startedAt, Math.max(now, startedAt)), done, total)}
-      </AppText>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {exercises.length === 0 && (
+      <View style={styles.progress}>
+        <ProgressStrip parts={progressOf(exercises)} />
+      </View>
+      <ScrollView ref={scroll} contentContainerStyle={styles.scroll}>
+        {open ? (
+          <ExerciseSets
+            key={open.id}
+            workoutId={id}
+            entry={open}
+            position={text.position(exercises.indexOf(open) + 1, exercises.length)}
+            onComplete={() => setOpened(null)}
+          />
+        ) : (
           <EmptyState title={text.emptyTitle} detail={text.emptyDetail} />
         )}
-        {exercises.map((entry) => {
-          if (entry === open) {
-            return (
-              <ExerciseSets
-                key={entry.id}
-                workoutId={id}
-                entry={entry}
-                onComplete={() => setOpened(null)}
-              />
-            );
-          }
-          const sets = countSets([entry]);
-          return (
-            <View key={entry.id} style={styles.margin}>
-              <ListRow
-                title={entry.exercise.name}
-                detail={text.entryProgress(sets.done, sets.total)}
-                onPress={() => setOpened(entry.id)}
-              />
-            </View>
-          );
-        })}
+        {others.length > 0 && (
+          <View style={styles.others}>
+            <AppText variant="heading" accessibilityRole="header">
+              {text.others}
+            </AppText>
+            {others.map((entry) => {
+              const sets = countSets([entry]);
+              return (
+                <ListRow
+                  key={entry.id}
+                  title={entry.exercise.name}
+                  detail={text.entryProgress(sets.done, sets.total)}
+                  onPress={() => setOpened(entry.id)}
+                />
+              );
+            })}
+          </View>
+        )}
         <View style={styles.actions}>
           <Button
             label={text.addExercises}
@@ -120,7 +136,8 @@ export function WorkoutScreen({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
-  margin: { paddingHorizontal: space.l },
+  progress: { paddingHorizontal: space.l, paddingTop: space.s },
+  others: { paddingHorizontal: space.l, paddingTop: space.s },
   scroll: { flexGrow: 1, paddingBottom: space.l },
   actions: { gap: space.s, paddingHorizontal: space.l, paddingTop: space.xl },
 });

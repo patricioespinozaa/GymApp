@@ -25,9 +25,14 @@ export function dayStart(time: number, days = 0): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days).getTime();
 }
 
+/** Position in a week that starts on Monday: 0 to 6. */
+export function dayIndex(time: number): number {
+  return (new Date(time).getDay() + 6) % 7;
+}
+
 /** First moment of the Monday of that week. */
 export function weekStart(time: number): number {
-  return dayStart(time, -((new Date(time).getDay() + 6) % 7));
+  return dayStart(time, -dayIndex(time));
 }
 
 /** "Jueves 31 de diciembre" */

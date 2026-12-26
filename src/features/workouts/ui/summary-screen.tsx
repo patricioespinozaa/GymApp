@@ -4,10 +4,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { longDate } from '@/shared/lib/dates';
 import { formatMinutes, formatThousands } from '@/shared/lib/format';
 import { useStored } from '@/shared/platform/stored';
-import { radius, space } from '@/shared/theme/tokens';
-import { useTheme } from '@/shared/theme/use-theme';
+import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
+import { Button } from '@/shared/ui/button';
+import { Icon } from '@/shared/ui/icon';
 import { ListRow } from '@/shared/ui/list-row';
+import { LitPanel } from '@/shared/ui/panel';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 import { Stat } from '@/shared/ui/stat';
@@ -30,7 +32,6 @@ interface Props {
 
 /** What was done in a finished workout. */
 export function SummaryScreen({ workout, finishedAt }: Props) {
-  const { colors } = useTheme();
   const { name, startedAt, exercises } = workout;
   const marks = useStored((db) =>
     bestByExercise(exercises).filter(({ exercise, best }) => {
@@ -40,12 +41,9 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
   );
 
   return (
-    <Screen>
+    <Screen footer={<Button label={text.close} onPress={router.back} />}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <ScreenHeader title={name} onBack={router.back} />
-        <AppText variant="caption" color="inkMuted" style={styles.margin}>
-          {text.saved(longDate(startedAt))}
-        </AppText>
+        <ScreenHeader title={name} caption={text.saved(longDate(startedAt))} />
         <View style={styles.stats}>
           <Stat
             value={formatMinutes(minutesBetween(startedAt, finishedAt))}
@@ -54,15 +52,24 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
           <Stat value={String(countSets(exercises).done)} label={text.sets} />
           <Stat value={formatThousands(volumeKg(exercises))} unit="kg" label={text.volume} />
         </View>
-        {marks.map(({ exercise, best }) => (
-          <View key={exercise.id} style={[styles.mark, { backgroundColor: colors.accentSoft }]}>
-            <AppText variant="caption" color="accentInk">
-              {text.mark}
-            </AppText>
-            <AppText variant="heading">{exercise.name}</AppText>
-            <AppText variant="numeralM">{effortText(best, exercise.measure)}</AppText>
-          </View>
-        ))}
+        {marks.length > 0 && (
+          <LitPanel style={styles.marks}>
+            <View style={styles.marksTitle}>
+              <Icon name="trophy" color="accentInk" />
+              <AppText variant="caption" color="accentInk">
+                {marks.length === 1 ? text.mark : text.marks}
+              </AppText>
+            </View>
+            {marks.map(({ exercise, best }) => (
+              <View key={exercise.id} style={styles.mark}>
+                <AppText variant="heading" style={styles.name}>
+                  {exercise.name}
+                </AppText>
+                <AppText variant="numeralL">{effortText(best, exercise.measure)}</AppText>
+              </View>
+            ))}
+          </LitPanel>
+        )}
         <View style={styles.margin}>
           <AppText variant="heading" accessibilityRole="header" style={styles.heading}>
             {text.exercises}
@@ -80,6 +87,9 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: space.xl },
   margin: { paddingHorizontal: space.l },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.l, padding: space.l },
-  mark: { borderRadius: radius.m, gap: 2, marginBottom: space.s, marginHorizontal: space.l, padding: space.l },
-  heading: { paddingTop: space.m },
+  marks: { gap: space.s, marginHorizontal: space.l, padding: 20 },
+  marksTitle: { alignItems: 'center', flexDirection: 'row', gap: space.s },
+  mark: { alignItems: 'center', columnGap: space.m, flexDirection: 'row', flexWrap: 'wrap' },
+  name: { flexBasis: 160, flexGrow: 1, flexShrink: 1 },
+  heading: { paddingTop: space.xl },
 });

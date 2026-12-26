@@ -1,17 +1,21 @@
 import type { Exercise } from '@/features/exercises';
-import { formatClock, formatMinutes, formatNumber } from '@/shared/lib/format';
+import { formatClock, formatNumber } from '@/shared/lib/format';
 
 import type { GoalProblem } from '../domain/goal-entry';
-import { countSets, estimateMinutes, type Goal, type RoutineExercise } from '../domain/routine';
+import type { Goal } from '../domain/routine';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const text = {
   title: 'Rutinas',
+  due: 'Te toca',
   add: 'Nueva rutina',
   noneTitle: 'Aún no tienes rutinas',
   noneDetail: 'Crea una con los ejercicios que repites. Puedes tener todas las que quieras.',
   exercises: (n: number) => (n === 0 ? 'Sin ejercicios' : count(n, 'ejercicio', 'ejercicios')),
+  exerciseUnit: (n: number) => (n === 1 ? 'ejercicio' : 'ejercicios'),
+  setUnit: (n: number) => (n === 1 ? 'serie' : 'series'),
+  time: 'aprox.',
 
   name: 'Nombre',
   namePlaceholder: 'Por ejemplo, Torso',
@@ -68,11 +72,4 @@ export function goalText({ measure, perSide }: Exercise, goal: Goal): string {
 /** Nothing without extra weight. */
 export function weightText({ weightKg }: Goal): string | undefined {
   return weightKg === null ? undefined : `${formatNumber(weightKg)} kg`;
-}
-
-/** "9 ejercicios · 28 series · cerca de 1 h 30" */
-export function sizeText(exercises: RoutineExercise[]): string {
-  const time = formatMinutes(estimateMinutes(exercises));
-  const sets = count(countSets(exercises), 'serie', 'series');
-  return `${text.exercises(exercises.length)} · ${sets} · cerca de ${time}`;
 }

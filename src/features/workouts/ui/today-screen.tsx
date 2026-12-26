@@ -2,28 +2,30 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { getRoutine, listRoutines, sizeText } from '@/features/routines';
-import { longDate, recentDate, weekStart } from '@/shared/lib/dates';
+import { getRoutine, RoutineFacts } from '@/features/routines';
+import { dayIndex, longDate, recentDate, weekStart } from '@/shared/lib/dates';
 import type { Database } from '@/shared/platform/database';
 import { useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { ListRow } from '@/shared/ui/list-row';
+import { LitPanel } from '@/shared/ui/panel';
+import { ProgressStrip } from '@/shared/ui/progress-strip';
 import { Screen } from '@/shared/ui/screen';
 import { ScreenHeader } from '@/shared/ui/screen-header';
 
 import {
   activeWorkoutId,
   getWorkout,
-  lastRoutineId,
   recentWorkouts,
   startsSince,
 } from '../data/workout-store';
-import { nextRoutine, trainedDays } from '../domain/today';
-import { countSets, minutesBetween } from '../domain/workout';
+import { trainedDays } from '../domain/today';
+import { countSets, minutesBetween, progressOf } from '../domain/workout';
 import { StartButton } from './start-button';
 import { text, workoutFacts } from './text';
+import { readDueRoutineId } from './use-due-routine';
 import { useNow } from './use-now';
 import { WeekDays } from './week-days';
 
@@ -33,8 +35,8 @@ function readActive(db: Database) {
 }
 
 function readNext(db: Database) {
-  const next = nextRoutine(listRoutines(db), lastRoutineId(db));
-  return next && getRoutine(db, next.id);
+  const id = readDueRoutineId(db);
+  return id === null ? null : getRoutine(db, id);
 }
 
 function Section({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
@@ -63,14 +65,17 @@ function NextStep({ now }: { now: number }) {
     const { done, total } = countSets(active.exercises);
     const minutes = minutesBetween(active.startedAt, Math.max(now, active.startedAt));
     return (
-      <>
-        <AppText variant="caption" color="accentInk">
-          {text.active}
-        </AppText>
-        <AppText variant="title">{active.name}</AppText>
-        <AppText color="inkMuted">{text.progress(minutes, done, total)}</AppText>
+      <LitPanel style={styles.panel}>
+        <View>
+          <AppText variant="caption" color="accentInk">
+            {text.active}
+          </AppText>
+          <AppText variant="title">{active.name}</AppText>
+          <AppText color="inkMuted">{text.progress(minutes, done, total)}</AppText>
+        </View>
+        <ProgressStrip parts={progressOf(active.exercises)} />
         <StartButton routineId={null} />
-      </>
+      </LitPanel>
     );
   }
   if (!next) {
@@ -85,12 +90,16 @@ function NextStep({ now }: { now: number }) {
   }
   return (
     <>
-      <AppText variant="caption" color="accentInk">
-        {text.next}
-      </AppText>
-      <AppText variant="title">{next.name}</AppText>
-      <AppText color="inkMuted">{sizeText(next.exercises)}</AppText>
-      <StartButton routineId={next.id} />
+      <LitPanel style={styles.panel}>
+        <View>
+          <AppText variant="caption" color="accentInk">
+            {text.next}
+          </AppText>
+          <AppText variant="title">{next.name}</AppText>
+        </View>
+        <RoutineFacts exercises={next.exercises} />
+        <StartButton routineId={next.id} />
+      </LitPanel>
       <StartButton routineId={null} />
     </>
   );
@@ -105,15 +114,12 @@ export function TodayScreen() {
   return (
     <Screen inTabs>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <ScreenHeader title={text.today} />
-        <AppText variant="caption" color="inkMuted" style={styles.date}>
-          {longDate(now)}
-        </AppText>
+        <ScreenHeader title={text.today} caption={longDate(now)} />
         <View style={styles.next}>
           <NextStep now={now} />
         </View>
         <Section title={text.week} aside={text.weekCount(starts.length)}>
-          <WeekDays trained={trainedDays(starts, now)} />
+          <WeekDays trained={trainedDays(starts, now)} today={dayIndex(now)} />
         </Section>
         {recent.length > 0 && (
           <Section title={text.recent}>
@@ -136,8 +142,8 @@ export function TodayScreen() {
 
 const styles = StyleSheet.create({
   scroll: { paddingBottom: space.xl },
-  date: { marginTop: -space.s, paddingHorizontal: space.l },
-  next: { gap: space.s, padding: space.l },
+  next: { gap: space.s, paddingBottom: space.l, paddingHorizontal: space.l },
+  panel: { gap: 20, padding: 20, paddingTop: space.xl },
   section: { gap: space.m, paddingHorizontal: space.l, paddingTop: space.l },
   sectionTitle: {
     alignItems: 'baseline',

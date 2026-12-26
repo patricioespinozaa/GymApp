@@ -72,14 +72,15 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
       }
     >
       <ScrollView>
-        <ScreenHeader title={exercise.name} onBack={router.back} compact>
+        <ScreenHeader
+          title={text.setTitle(sets.indexOf(set) + 1, sets.length)}
+          caption={exercise.name}
+          onBack={router.back}
+          compact
+        >
           <IconButton icon="trash" accessibilityLabel={text.removeSet} onPress={askToRemove} />
         </ScreenHeader>
         <View style={styles.form}>
-          <AppText variant="caption" color="inkMuted">
-            {text.setTitle(sets.indexOf(set) + 1, sets.length)}
-            {set.previous && ` · ${text.lastTime(effortText(set.previous, measure))}`}
-          </AppText>
           <View style={styles.row}>
             <ValueField
               label={text.weight}
@@ -95,6 +96,11 @@ function SetForm({ entry: { exercise, sets }, set, field }: FormProps) {
               onPress={() => open('amount')}
             />
           </View>
+          {set.previous && (
+            <AppText variant="caption" color="inkMuted">
+              {text.lastTime(effortText(set.previous, measure))}
+            </AppText>
+          )}
         </View>
       </ScrollView>
     </Screen>
@@ -123,6 +129,6 @@ export function SetScreen({ workoutId, setId, field = 'weight' }: Props) {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: space.m, paddingHorizontal: space.l },
+  form: { gap: space.m, paddingTop: space.l, paddingHorizontal: space.l },
   row: { flexDirection: 'row', gap: space.s },
 });

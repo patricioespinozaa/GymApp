@@ -8,128 +8,66 @@ import { FieldError } from './field-error';
 import { Icon } from './icon';
 
 /** `failed`: the set could not be saved and its values are kept. */
-export type SetState = 'pending' | 'current' | 'done' | 'failed';
-
-/** Growth of the text in the columns, so that a weight such as "12,25" fits in its own. */
-const COLUMN_GROWTH = 1.3;
+export type SetState = 'pending' | 'done' | 'failed';
 
 const text = {
-  set: 'Serie',
-  previous: 'Anterior',
-  number: (set: number) => `Serie ${set}`,
-  current: (set: number) => `Serie ${set}, en curso`,
+  previous: (effort: string) => `antes ${effort}`,
+  edit: (set: number, effort: string, previous?: string) =>
+    `Cambiar serie ${set}: ${effort}${previous ? `, antes ${previous}` : ''}`,
   done: (set: number) => `Serie ${set} hecha`,
   failed: 'No se guardó. Toca la casilla para reintentar.',
 };
 
-/** Names of the columns above the rows of an exercise. */
-export function SetHeader({ columns }: { columns: [string, string] }) {
-  return (
-    <View style={[styles.row, styles.header]}>
-      <AppText
-        variant="caption"
-        color="inkMuted"
-        maxFontSizeMultiplier={COLUMN_GROWTH}
-        style={styles.number}
-      >
-        {text.set}
-      </AppText>
-      <AppText
-        variant="caption"
-        color="inkMuted"
-        maxFontSizeMultiplier={COLUMN_GROWTH}
-        style={styles.previous}
-      >
-        {text.previous}
-      </AppText>
-      {columns.map((name) => (
-        <AppText
-          key={name}
-          variant="caption"
-          color="inkMuted"
-          maxFontSizeMultiplier={COLUMN_GROWTH}
-          style={styles.valueText}
-        >
-          {name}
-        </AppText>
-      ))}
-      <View style={styles.check} />
-    </View>
-  );
-}
-
-export interface SetValue {
-  /** What it measures, for the screen reader: "Peso, 5,5 kg". */
-  label: string;
-  text: string;
-}
-
-interface SetRowProps {
+interface Props {
   /** Position in the exercise, from 1. */
   number: number;
-  /** Result of the last time, such as "5,5 × 10", or a dash. */
-  previous: string;
-  values: [SetValue, SetValue];
+  /** What was done or is about to be, such as "5,5 × 10". */
+  effort: string;
+  /** Result of the last time, if there is one. */
+  previous?: string;
   state: SetState;
-  /** Opens the number pad on the first or the second value. */
-  onEdit: (index: 0 | 1) => void;
+  /** Opens the number pad. */
+  onEdit: () => void;
   onToggle: () => void;
 }
 
-/** One set of an exercise. It saves nothing: `onToggle` does. */
-export function SetRow({ number, previous, values, state, onEdit, onToggle }: SetRowProps) {
+/** A set that is not the current one. It saves nothing: `onToggle` does. */
+export function SetRow({ number, effort, previous, state, onEdit, onToggle }: Props) {
   const { colors } = useTheme();
   const done = state === 'done';
   return (
-    <View style={done && { backgroundColor: colors.accentSoft }}>
-      {state === 'current' && (
-        <View testID="current-mark" style={[styles.mark, { backgroundColor: colors.accentInk }]} />
-      )}
+    <View>
       <View style={styles.row}>
-        <AppText
-          variant="numeralM"
-          accessibilityLabel={state === 'current' ? text.current(number) : text.number(number)}
-          maxFontSizeMultiplier={COLUMN_GROWTH}
-          style={styles.number}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={text.edit(number, effort, previous)}
+          onPress={onEdit}
+          style={styles.values}
         >
-          {number}
-        </AppText>
-        <AppText variant="caption" color="inkMuted" style={styles.previous}>
-          {previous}
-        </AppText>
-        {values.map((value, index) => (
-          <Pressable
-            key={index}
-            accessibilityRole="button"
-            accessibilityLabel={value.label}
-            onPress={() => onEdit(index as 0 | 1)}
-            style={[
-              styles.value,
-              state === 'current' && { backgroundColor: colors.surfaceRaised },
-            ]}
-          >
-            <AppText
-              variant="numeralM"
-              maxFontSizeMultiplier={COLUMN_GROWTH}
-              color={state === 'pending' ? 'inkMuted' : 'ink'}
-              style={styles.valueText}
-            >
-              {value.text}
+          <AppText variant="numeralM" color="inkMuted" style={styles.number}>
+            {number}
+          </AppText>
+          <AppText variant="numeralM" color={done ? 'ink' : 'inkMuted'}>
+            {effort}
+          </AppText>
+          {previous && (
+            <AppText variant="caption" color="inkMuted" style={styles.previous}>
+              {text.previous(previous)}
             </AppText>
-          </Pressable>
-        ))}
+          )}
+        </Pressable>
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel={text.done(number)}
           accessibilityState={{ checked: done }}
           onPress={onToggle}
-          style={[styles.check, styles.checkArea]}
+          style={styles.checkArea}
         >
           <View
             style={[
               styles.box,
               done
-                ? { backgroundColor: colors.accent, borderColor: colors.accentInk }
+                ? { backgroundColor: colors.accent, borderColor: colors.accent }
                 : { borderColor: colors.control },
             ]}
           >
@@ -147,27 +85,25 @@ export function SetRow({ number, previous, values, state, onEdit, onToggle }: Se
 }
 
 const styles = StyleSheet.create({
-  row: {
+  row: { alignItems: 'center', flexDirection: 'row', paddingRight: space.xs },
+  values: {
+    alignContent: 'center',
     alignItems: 'center',
+    columnGap: space.m,
+    flex: 1,
     flexDirection: 'row',
-    gap: space.xs,
-    minHeight: size.key,
+    flexWrap: 'wrap',
+    minHeight: 52,
     paddingLeft: space.l,
-    paddingRight: space.s,
   },
-  mark: { bottom: 0, left: 0, position: 'absolute', top: 0, width: space.xs },
-  header: { minHeight: 32 },
-  number: { minWidth: 36 },
-  previous: { flex: 1 },
-  value: {
-    borderRadius: radius.s,
+  number: { minWidth: 20 },
+  previous: { flexGrow: 1, textAlign: 'right' },
+  checkArea: {
+    alignItems: 'center',
+    height: size.touch,
     justifyContent: 'center',
-    minHeight: size.touch,
-    minWidth: 60,
+    width: size.touch,
   },
-  valueText: { minWidth: 60, textAlign: 'center' },
-  check: { alignItems: 'center', justifyContent: 'center', width: size.touch },
-  checkArea: { height: size.touch },
   box: {
     alignItems: 'center',
     borderRadius: radius.s,

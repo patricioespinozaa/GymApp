@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { formatClock } from '@/shared/lib/format';
-import { space } from '@/shared/theme/tokens';
+import { radius, space } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
 
 import { AppText } from './app-text';
@@ -19,13 +19,13 @@ interface Props {
   onSkip: () => void;
 }
 
-/** Rest between sets, docked at the bottom. It does not count: the caller passes the time. */
+/** Rest between sets, in a bar that floats at the bottom. It does not count: the caller passes the time. */
 export function RestTimer({ left, total, onAdjust, onSkip }: Props) {
   const { colors } = useTheme();
   const share = total > 0 ? Math.min(Math.max(left / total, 0), 1) : 0;
   return (
-    <View style={{ backgroundColor: colors.surface }}>
-      <View style={[styles.track, { backgroundColor: colors.surfaceRaised }]}>
+    <View style={[styles.dock, { backgroundColor: colors.dock, borderColor: colors.line }]}>
+      <View style={styles.track}>
         <View
           style={[styles.track, { backgroundColor: colors.accentInk, width: `${share * 100}%` }]}
         />
@@ -56,14 +56,21 @@ export function RestTimer({ left, total, onAdjust, onSkip }: Props) {
 }
 
 const styles = StyleSheet.create({
-  track: { height: 4 },
+  dock: {
+    borderRadius: radius.l,
+    borderWidth: 1,
+    margin: space.s,
+    marginHorizontal: space.m,
+    overflow: 'hidden',
+  },
+  track: { height: 3 },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: space.s,
-    paddingHorizontal: space.l,
-    paddingVertical: space.m,
+    padding: space.m,
+    paddingLeft: 20,
   },
   time: { flexGrow: 1 },
 });

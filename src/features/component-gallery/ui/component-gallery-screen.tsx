@@ -8,12 +8,15 @@ import { useTheme } from '@/shared/theme/use-theme';
 import { AppText } from '@/shared/ui/app-text';
 import { Button, IconButton } from '@/shared/ui/button';
 import { Chip } from '@/shared/ui/chip';
+import { CurrentSet } from '@/shared/ui/current-set';
 import { ListRow } from '@/shared/ui/list-row';
 import { NumberPad, ValueField } from '@/shared/ui/number-pad';
+import { Panel } from '@/shared/ui/panel';
 import { PlateStack } from '@/shared/ui/plate-stack';
+import { ProgressStrip } from '@/shared/ui/progress-strip';
 import { RestTimer } from '@/shared/ui/rest-timer';
 import { SearchField } from '@/shared/ui/search-field';
-import { SetHeader, SetRow, type SetState } from '@/shared/ui/set-row';
+import { SetRow, type SetState } from '@/shared/ui/set-row';
 import { Stat } from '@/shared/ui/stat';
 import { TabBar, type TabItem } from '@/shared/ui/tab-bar';
 
@@ -25,7 +28,7 @@ const tabs: TabItem[] = [
   { key: 'history', label: 'Historial', icon: 'calendar' },
   { key: 'exercises', label: 'Ejercicios', icon: 'dumbbell' },
 ];
-const firstSets: SetState[] = ['done', 'failed', 'current', 'pending'];
+const firstSets: SetState[] = ['done', 'failed', 'pending'];
 
 function Section({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
   return (
@@ -58,7 +61,7 @@ export function ComponentGalleryScreen() {
     }));
   const toggle = (index: number) =>
     setSets((now) =>
-      now.map((state, i) => (i !== index ? state : state === 'done' ? 'current' : 'done')),
+      now.map((state, i) => (i !== index ? state : state === 'done' ? 'pending' : 'done')),
     );
 
   return (
@@ -84,24 +87,33 @@ export function ComponentGalleryScreen() {
           </View>
         </Section>
 
-        <Section title="Series" wide>
-          <View>
-            <SetHeader columns={['kg', 'Reps']} />
+        <Section title="Series">
+          <Panel>
             {sets.map((state, index) => (
               <SetRow
                 key={index}
                 number={index + 1}
-                previous="5,5 × 10"
-                values={[
-                  { label: 'Peso 5,5 kg', text: '5,5' },
-                  { label: '10 repeticiones', text: '10' },
-                ]}
+                effort="5,5 × 10"
+                previous="5,5 × 9"
                 state={state}
                 onEdit={nothing}
                 onToggle={() => toggle(index)}
               />
             ))}
-          </View>
+          </Panel>
+          <CurrentSet
+            number={4}
+            total={4}
+            previous="5,5 × 9"
+            values={[
+              { label: 'Peso, 5,5 kg', text: '5,5', unit: 'kg' },
+              { label: '10 repeticiones', text: '10' },
+            ]}
+            failed={false}
+            onEdit={nothing}
+            onMark={nothing}
+          />
+          <ProgressStrip parts={[1, 0.5, 0, 0]} />
         </Section>
 
         <Section title="Anotar una serie">
@@ -155,7 +167,7 @@ export function ComponentGalleryScreen() {
           </View>
           <View>
             <ListRow
-              title="Casa jueves: Torso"
+              title="Torso"
               detail="9 ejercicios · 28 series"
               onPress={nothing}
             />
