@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What the user can change in the app.
+What the user can change in the app: the unit of the weights, the rest and the theme.
 
 ## Requirements
 
