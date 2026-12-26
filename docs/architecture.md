@@ -56,11 +56,11 @@ and tells the views. A view reads with `useStored()`, so it never keeps a copy o
 
 ## Example: saving a set
 
-1. `src/app/workout/[id].tsx` reads the id and shows `WorkoutScreen` from
+1. `src/app/workout/[id]/index.tsx` reads the id and shows `WorkoutScreen` from
    `features/workouts`.
-2. `ui/workout-screen.tsx` collects weight and repetitions.
-3. `domain/set.ts` checks the values and says whether it is a personal record.
-4. `data/workouts-store.ts` writes the set to the database at once.
+2. `ui/exercise-sets.tsx` shows the sets, and marks one when its box is pressed.
+3. `data/workout-store.ts` writes the set to the database at once and starts the rest.
+4. `domain/workout.ts` says, in the summary, whether a set is a new mark.
 
 Weights are stored in kilograms and converted only when shown.
 
