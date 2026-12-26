@@ -27,7 +27,7 @@ table plus one, and numbers are never reused.
 
 | ID | title | status | folder |
 |---|---|---|---|
-| [F0001](features/F0001-design-system.md) | Design system | in progress | `src/shared/` |
+| [F0001](features/F0001-design-system.md) | Design system | implemented | `src/shared/` |
 
 ## Fixes
 
