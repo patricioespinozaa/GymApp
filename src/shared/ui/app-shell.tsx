@@ -1,4 +1,5 @@
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -38,6 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider value={navigation}>
       <StatusBar style="auto" />
+      <NavigationBar style="auto" />
       {children}
     </ThemeProvider>
   );

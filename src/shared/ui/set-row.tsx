@@ -15,6 +15,8 @@ const COLUMN_GROWTH = 1.3;
 const text = {
   set: 'Serie',
   previous: 'Anterior',
+  number: (set: number) => `Serie ${set}`,
+  current: (set: number) => `Serie ${set}, en curso`,
   done: (set: number) => `Serie ${set} hecha`,
   failed: 'No se guardó. Toca la casilla para reintentar.',
 };
@@ -79,9 +81,13 @@ export function SetRow({ number, previous, values, state, onEdit, onToggle }: Se
   const done = state === 'done';
   return (
     <View style={done && { backgroundColor: colors.accentSoft }}>
+      {state === 'current' && (
+        <View testID="current-mark" style={[styles.mark, { backgroundColor: colors.accentInk }]} />
+      )}
       <View style={styles.row}>
         <AppText
           variant="numeralM"
+          accessibilityLabel={state === 'current' ? text.current(number) : text.number(number)}
           maxFontSizeMultiplier={COLUMN_GROWTH}
           style={styles.number}
         >
@@ -92,7 +98,7 @@ export function SetRow({ number, previous, values, state, onEdit, onToggle }: Se
         </AppText>
         {values.map((value, index) => (
           <Pressable
-            key={value.label}
+            key={index}
             accessibilityRole="button"
             accessibilityLabel={value.label}
             onPress={() => onEdit(index as 0 | 1)}
@@ -122,7 +128,7 @@ export function SetRow({ number, previous, values, state, onEdit, onToggle }: Se
             style={[
               styles.box,
               done
-                ? { backgroundColor: colors.accent, borderColor: colors.accent }
+                ? { backgroundColor: colors.accent, borderColor: colors.accentInk }
                 : { borderColor: colors.control },
             ]}
           >
@@ -151,6 +157,7 @@ const styles = StyleSheet.create({
     paddingLeft: space.l,
     paddingRight: space.s,
   },
+  mark: { bottom: 0, left: 0, position: 'absolute', top: 0, width: space.xs },
   header: { minHeight: 32 },
   number: { minWidth: 36 },
   previous: { flex: 1 },

@@ -14,7 +14,7 @@ R-01: The app SHALL use its dark theme when the phone uses dark mode and its lig
 - **THEN** the screen and the system bars change to the dark theme without a restart
 
 ### Requirement: Readable text
-R-02: Text SHALL have a contrast of at least 4.5:1 with its background in both themes, and the edges of controls at least 3:1.
+R-02: Text SHALL have a contrast of at least 4.5:1 with its background in both themes, and the edges of controls at least 3:1. A button, chip or key that shows its own text or icon needs no edge: that text or icon SHALL meet the contrast instead.
 
 #### Scenario: Secondary text on a finished set
 - **WHEN** a finished set shows the previous result in secondary color
@@ -44,6 +44,10 @@ R-05: A set row SHALL tell apart pending, current, done and failed without relyi
 #### Scenario: A set could not be saved
 - **WHEN** a set is in the failed state
 - **THEN** its box is unchecked, its values stay visible and the row says "No se guardó. Toca la casilla para reintentar."
+
+#### Scenario: The next set
+- **WHEN** a set is the current one
+- **THEN** its row starts with a bar and a screen reader says "Serie 3, en curso"
 
 ### Requirement: Typing a number
 R-06: The number pad SHALL accept digits, one decimal comma with up to two decimals where decimals are allowed, and SHALL ignore any key that would leave a value that is not valid.

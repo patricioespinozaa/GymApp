@@ -25,6 +25,7 @@ See `proposal.md` for the motivation. There is no code besides an empty route. T
 - **Own number pad**, not the system keyboard: it keeps the previous result in sight and its keys are 60 dp high.
 - **`lucide-react-native` with `react-native-svg`** for icons. Each icon is imported from its own file, so the bundle has only the ones in use. ADR-0004 compares the alternatives.
 - **`@expo-google-fonts/barlow` and `-condensed`** hold the font files. Only four are imported.
+- **`expo-navigation-bar`** gives the Android buttons at the bottom the theme of the phone. `expo-status-bar` only reaches the top bar. ADR-0005 has the reasons.
 - **The largest styles have a limit when the text of the phone grows.** The value being typed keeps its 72 dp, figures and the columns of a set stop at 1.3 times and titles at 1.5: beyond that "12,25" would not fit. The rest has no limit.
 - **Android only.** The web export is used to look at the screens while there is no emulator, so `app.json` exports it as a single page, without a server.
 

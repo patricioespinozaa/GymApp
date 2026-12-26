@@ -15,7 +15,7 @@ interface Props {
 export function SearchField({ label, value, onChange }: Props) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.field, { backgroundColor: colors.surfaceRaised }]}>
+    <View style={[styles.field, { backgroundColor: colors.surfaceRaised, borderColor: colors.control }]}>
       <Icon name="search" color="inkMuted" size={20} />
       <TextInput
         accessibilityLabel={label}
@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
   field: {
     alignItems: 'center',
     borderRadius: radius.m,
+    borderWidth: 1,
     flexDirection: 'row',
     gap: space.m,
     paddingHorizontal: space.l,

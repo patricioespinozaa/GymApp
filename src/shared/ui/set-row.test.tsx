@@ -46,3 +46,15 @@ test('the values and the box call their own action', async () => {
   await fireEvent.press(screen.getByRole('checkbox'));
   expect(onToggle).toHaveBeenCalledTimes(1);
 });
+
+test('R-05: the current set has a mark and says so', async () => {
+  await renderSet('current');
+  expect(screen.getByLabelText('Serie 3, en curso')).toBeTruthy();
+  expect(screen.getByTestId('current-mark')).toBeTruthy();
+});
+
+test('R-05: a pending set has no mark', async () => {
+  await renderSet('pending');
+  expect(screen.getByLabelText('Serie 3')).toBeTruthy();
+  expect(screen.queryByTestId('current-mark')).toBeNull();
+});
