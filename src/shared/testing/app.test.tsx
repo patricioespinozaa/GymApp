@@ -98,7 +98,7 @@ test('R-14, R-16: a routine is sorted, renamed, copied and deleted', async () =>
   await press('button', 'Editar');
   await press('button', 'Eliminar rutina');
   await answer('Eliminar');
-  expect(screen).toHavePathname('/');
+  expect(screen).toHavePathname('/routines');
   expect(visible('Torso A')).toBe(true);
   expect(visible('Torso A (copia)')).toBe(false);
 });
@@ -126,7 +126,7 @@ test('R-13: an exercise in use is not deleted', async () => {
   await press('tab', 'Ejercicios');
   await write('Buscar ejercicio', 'Pullover');
   await press('button', /^Pullover/);
-  expect(visible('Repeticiones. No se puede cambiar mientras esté en una rutina.')).toBe(true);
+  expect(visible('Repeticiones. No se puede cambiar porque ya lo usas.')).toBe(true);
   expect(screen.queryByRole('button', { name: 'Segundos' })).toBeNull();
   await press('button', 'Eliminar ejercicio');
   expect(alert).toHaveBeenCalledWith(

@@ -48,7 +48,7 @@ export function EditRoutineScreen({ id }: { id: number }) {
   const copy = () =>
     trySave(() => {
       const copied = copyRoutine(db, id, text.copyName(routine.name));
-      router.dismissTo('/');
+      router.dismissTo('/routines');
       router.push({ pathname: '/routine/[id]', params: { id: copied } });
     });
 
@@ -59,7 +59,7 @@ export function EditRoutineScreen({ id }: { id: number }) {
         text: text.removeYes,
         style: 'destructive',
         onPress: () => {
-          router.dismissTo('/');
+          router.dismissTo('/routines');
           trySave(() => deleteRoutine(db, id));
         },
       },

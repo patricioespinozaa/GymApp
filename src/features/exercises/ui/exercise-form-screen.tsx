@@ -13,7 +13,13 @@ import { ScreenHeader } from '@/shared/ui/screen-header';
 import { TextField } from '@/shared/ui/text-field';
 import { trySave } from '@/shared/ui/try-save';
 
-import { deleteExercise, listExercises, routinesWith, saveExercise } from '../data/exercise-store';
+import {
+  deleteExercise,
+  isRecorded,
+  listExercises,
+  routinesWith,
+  saveExercise,
+} from '../data/exercise-store';
 import {
   checkName,
   MUSCLES,
@@ -45,6 +51,7 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   const library = useStored(listExercises);
   const saved = library.find((exercise) => exercise.id === id);
   const routines = useStored((from) => (id === undefined ? [] : routinesWith(from, id)));
+  const recorded = useStored((from) => id !== undefined && isRecorded(from, id));
   const [draft, setDraft] = useState<ExerciseDraft>(
     saved ?? { name, muscle: 'chest', measure: 'reps', perSide: false },
   );
@@ -72,6 +79,10 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   const remove = (exercise: Exercise) => {
     if (routines.length > 0) {
       Alert.alert(text.inUseTitle, text.inUseDetail(routines), [{ text: text.ok }]);
+      return;
+    }
+    if (recorded) {
+      Alert.alert(text.recordedTitle, text.recordedDetail, [{ text: text.ok }]);
       return;
     }
     Alert.alert(text.removeTitle(exercise.name), text.removeDetail, [
@@ -110,7 +121,7 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
             ))}
           </Choice>
           <Choice title={text.measure}>
-            {routines.length > 0 ? (
+            {routines.length > 0 || recorded ? (
               <AppText color="inkMuted">{text.measureInUse(measureNames[draft.measure])}</AppText>
             ) : (
               (Object.keys(measureNames) as Measure[]).map((measure) => (

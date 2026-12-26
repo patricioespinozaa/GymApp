@@ -12,6 +12,7 @@
     },
     "android": {
       "allowBackup": false,
+      "permissions": ["android.permission.VIBRATE"],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

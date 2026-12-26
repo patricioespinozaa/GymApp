@@ -6,14 +6,20 @@ const text = {
   ok: 'Entendido',
 };
 
-/** Runs a change of the saved data. If it fails, tells the user and returns `false`. */
-export function trySave(change: () => void): boolean {
+/** Runs a change of the saved data. Returns `false` if it fails: the view has to say so. */
+export function attempt(change: () => void): boolean {
   try {
     change();
     return true;
   } catch (error) {
     console.error(error);
-    Alert.alert(text.title, text.detail, [{ text: text.ok }]);
     return false;
   }
+}
+
+/** Like `attempt`, but a dialog tells the user. */
+export function trySave(change: () => void): boolean {
+  const saved = attempt(change);
+  if (!saved) Alert.alert(text.title, text.detail, [{ text: text.ok }]);
+  return saved;
 }

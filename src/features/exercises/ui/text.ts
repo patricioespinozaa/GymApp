@@ -18,6 +18,8 @@ export const text = {
   search: 'Buscar ejercicio',
   all: 'Todos',
   add: 'Crear ejercicio',
+  choose: 'Elige los ejercicios',
+  addChosen: (n: number) => (n === 1 ? 'Añadir 1 ejercicio' : `Añadir ${n} ejercicios`),
   noneTitle: 'Ningún ejercicio coincide',
   noneDetail: 'Prueba con otra palabra o con otro grupo muscular.',
   addNamed: (name: string) => `Crear «${name}»`,
@@ -28,7 +30,7 @@ export const text = {
   muscle: 'Grupo muscular',
   measure: 'Se mide en',
   measureInUse: (measure: string) =>
-    `${measure}. No se puede cambiar mientras esté en una rutina.`,
+    `${measure}. No se puede cambiar porque ya lo usas.`,
   sides: 'Cómo se hace',
   bothSides: 'Los dos lados a la vez',
   perSide: 'Un lado y luego el otro',
@@ -45,6 +47,8 @@ export const text = {
   cancel: 'Cancelar',
   inUseTitle: 'Está en una rutina',
   inUseDetail: (names: string[]) => `Quítalo antes de: ${names.join(', ')}.`,
+  recordedTitle: 'Tiene series guardadas',
+  recordedDetail: 'No se puede eliminar un ejercicio que está en tus entrenamientos.',
   ok: 'Entendido',
 
   goneTitle: 'Este ejercicio ya no existe',

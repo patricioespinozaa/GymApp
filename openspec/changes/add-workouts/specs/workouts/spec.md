@@ -39,7 +39,7 @@ R-22: The user SHALL be able to change the weight and the repetitions or seconds
 - **THEN** that set is marked and the other two are filled in with 5,5 kg
 
 ### Requirement: Rest between sets
-R-23: After a set is marked, the app SHALL count the rest of its exercise. The user SHALL be able to add or take away 15 seconds and to skip it. The count SHALL be right after leaving the app, and the phone SHALL vibrate when it ends with the app open.
+R-23: After a set is marked, the app SHALL count the rest of its exercise. The user SHALL be able to add or take away 15 seconds and to skip it. The count SHALL be right after leaving the app, and the phone SHALL vibrate when it ends with the workout on screen.
 
 #### Scenario: Leaving the app
 - **WHEN** a rest of 90 seconds starts, the user leaves the app for 60 seconds and comes back
