@@ -1,4 +1,5 @@
 import { formatClock, formatMinutes, formatNumber } from '@/shared/lib/format';
+import type { SetValue } from '@/shared/ui/current-set';
 
 import {
   bestOf,
@@ -30,10 +31,8 @@ export const text = {
   progress: (minutes: number, done: number, total: number) =>
     `${formatMinutes(minutes)} · ${done} de ${setCount(total)}`,
   entryProgress: (done: number, total: number) => `${done} de ${setCount(total)}`,
-  columns: { reps: ['kg', 'Reps'], seconds: ['kg', 'Seg.'] } as Record<
-    'reps' | 'seconds',
-    [string, string]
-  >,
+  position: (exercise: number, total: number) => `Ejercicio ${exercise} de ${total}`,
+  others: 'Los demás ejercicios',
   addSet: 'Agregar serie',
   removeEntry: 'Quitar ejercicio',
   removeEntryTitle: (name: string) => `¿Quitar «${name}» del entrenamiento?`,
@@ -62,11 +61,13 @@ export const text = {
   removeSetDetail: 'Ya está guardada. No se puede deshacer.',
   noAmount: { reps: 'Escribe las repeticiones', seconds: 'Escribe los segundos' },
 
+  close: 'Listo',
   saved: (date: string) => `Guardado · ${date}`,
   duration: 'Duración',
   sets: 'Series',
   volume: 'Volumen',
   mark: 'Marca nueva',
+  marks: 'Marcas nuevas',
   exercises: 'Ejercicios',
 
   goneTitle: 'Este entrenamiento ya no existe',
@@ -76,17 +77,21 @@ export const text = {
 
 type Measure = WorkoutExercise['exercise']['measure'];
 
-/** "5,5 × 10", "12" without weight, "5 × 45 s" */
+/** "5,5 × 10", "12 reps" without weight, "5 × 45 s" */
 export function effortText({ weightKg, amount }: Effort, measure: Measure): string {
+  if (measure === 'reps' && weightKg === null) return `${amount} reps`;
   const unit = measure === 'seconds' ? ' s' : '';
   return `${weightKg === null ? '' : `${formatNumber(weightKg)} × `}${amount}${unit}`;
 }
 
-/** What the screen reader says of each value of a set. */
-export function valueLabels({ weightKg, amount }: Effort, measure: Measure): [string, string] {
+/** Weight and amount of the current set, with what the screen reader says of each. */
+export function setValues({ weightKg, amount }: Effort, measure: Measure): [SetValue, SetValue] {
+  const weight = weightKg === null ? '–' : formatNumber(weightKg);
   return [
-    weightKg === null ? 'Peso, sin peso' : `Peso, ${formatNumber(weightKg)} kg`,
-    measure === 'reps' ? count(amount, 'repetición', 'repeticiones') : count(amount, 'segundo', 'segundos'),
+    { label: weightKg === null ? 'Peso, sin peso' : `Peso, ${weight} kg`, text: weight, unit: 'kg' },
+    measure === 'reps'
+      ? { label: count(amount, 'repetición', 'repeticiones'), text: String(amount) }
+      : { label: count(amount, 'segundo', 'segundos'), text: String(amount), unit: 's' },
   ];
 }
 

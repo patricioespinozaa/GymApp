@@ -63,7 +63,7 @@ test('R-14: a routine needs a name', async () => {
 test('R-15, R-18: a routine is created with two exercises', async () => {
   await createTorso();
   expect(screen).toHavePathname('/routine/1');
-  expect(visible('2 ejercicios · 6 series · cerca de 15 min')).toBe(true);
+  for (const fact of ['2', '6', '15 min']) expect(visible(fact)).toBe(true);
 });
 
 test('R-17: the goal of an exercise is typed and saved', async () => {
@@ -164,7 +164,7 @@ describe('a workout', () => {
   });
 
   test('R-19, R-21: it goes on after closing the app', async () => {
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     expect(box(1)).toBeChecked();
     await screen.unmount();
     await open();
@@ -172,7 +172,7 @@ describe('a workout', () => {
     expect(visible(/ · 1 de 6 series$/)).toBe(true);
     await press('button', 'Seguir entrenando');
     expect(box(1)).toBeChecked();
-    expect(box(2)).not.toBeChecked();
+    expect(visible('Serie 2 de 3')).toBe(true);
   });
 
   test('R-21: a set that cannot be saved stays not marked and says so', async () => {
@@ -180,15 +180,15 @@ describe('a workout', () => {
     const run = jest.spyOn(mockDb, 'runSync').mockImplementation(() => {
       throw new Error('disk full');
     });
-    await press('checkbox', 'Serie 1 hecha');
-    expect(box(1)).not.toBeChecked();
-    expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(true);
+    await press('button', 'Marcar serie');
+    expect(visible('Serie 1 de 3')).toBe(true);
+    expect(visible('No se guardó. Toca «Marcar serie» para reintentar.')).toBe(true);
     run.mockRestore();
     // It can also be saved from its own view.
     await fireEvent.press(screen.getAllByRole('button', { name: 'Peso, sin peso' })[0]);
     await press('button', 'Guardar serie');
     expect(box(1)).toBeChecked();
-    expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(false);
+    expect(visible(/^No se guardó/)).toBe(false);
     log.mockRestore();
   });
 
@@ -202,29 +202,27 @@ describe('a workout', () => {
     await press('button', '9');
     await press('button', 'Guardar serie');
     expect(box(1)).toBeChecked();
-    expect(screen.getAllByRole('button', { name: 'Peso, 7,5 kg' })).toHaveLength(3);
-    expect(screen.getAllByRole('button', { name: '9 repeticiones' })).toHaveLength(1);
+    for (const text of ['7,5 × 9', '7,5', '7,5 × 8']) expect(visible(text)).toBe(true);
   });
 
   test('R-22: a recorded set is removed only after confirming it', async () => {
-    const amounts = () => screen.getAllByRole('button', { name: '8 repeticiones' });
-    await press('checkbox', 'Serie 1 hecha');
-    await fireEvent.press(amounts()[0]);
+    await press('button', 'Marcar serie');
+    await press('button', /^Cambiar serie 1/);
     await press('button', 'Quitar serie');
     expect(alert.mock.lastCall?.[0]).toBe('¿Quitar esta serie?');
     await answer('Quitar');
-    expect(amounts()).toHaveLength(2);
+    expect(visible('Serie 1 de 2')).toBe(true);
     // The one that is not recorded yet goes at once.
     alert.mockClear();
-    await fireEvent.press(amounts()[0]);
+    await press('button', '8 repeticiones');
     await press('button', 'Quitar serie');
     expect(alert).not.toHaveBeenCalled();
-    expect(amounts()).toHaveLength(1);
+    expect(visible('Serie 1 de 1')).toBe(true);
   });
 
   test('R-23: the rest runs, changes and is skipped', async () => {
     expect(screen.queryByRole('button', { name: 'Saltar' })).toBeNull();
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     expect(visible('1:30')).toBe(true);
     await press('button', 'Quitar 15 segundos');
     expect(visible('1:15')).toBe(true);
@@ -234,7 +232,7 @@ describe('a workout', () => {
 
   test('R-23: the phone vibrates when the rest ends', async () => {
     const vibrate = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     // The router's testing library uses fake timers.
     await act(async () => jest.advanceTimersByTime(89_000));
     expect(vibrate).not.toHaveBeenCalled();
@@ -244,24 +242,24 @@ describe('a workout', () => {
   });
 
   test('R-24, R-25: finishing asks about the sets left and shows the summary', async () => {
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     await press('button', 'Terminar');
     expect(alert.mock.lastCall?.[0]).toBe('Quedan 5 series sin marcar');
     await answer('Terminar');
     expect(visible(/^Guardado · /)).toBe(true);
     expect(visible('Reps: 8')).toBe(true);
     expect(visible('Marca nueva')).toBe(false);
-    await press('button', 'Volver');
+    await press('button', 'Listo');
     expect(screen).toHavePathname('/');
     expect(visible('1 entrenamiento')).toBe(true);
     expect(visible('Hoy · 1 serie · 1 min')).toBe(true);
   });
 
   test('R-20, R-25: the second time shows the last one and its new mark', async () => {
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     await press('button', 'Terminar');
     await answer('Terminar');
-    await press('button', 'Volver');
+    await press('button', 'Listo');
     await act(async () => jest.advanceTimersByTime(60_000));
     await press('button', 'Empezar');
     expect(visible('8')).toBe(true);
@@ -283,7 +281,7 @@ describe('a workout', () => {
   });
 
   test('R-13: an exercise with recorded sets is not deleted', async () => {
-    await press('checkbox', 'Serie 1 hecha');
+    await press('button', 'Marcar serie');
     await press('button', 'Volver');
     await press('tab', 'Ejercicios');
     await write('Buscar ejercicio', 'Pullover');
@@ -291,6 +289,14 @@ describe('a workout', () => {
     await press('button', 'Eliminar ejercicio');
     expect(alert.mock.lastCall?.[0]).toBe('Tiene series guardadas');
   });
+});
+
+test('R-27: "Rutinas" lights the routine that is due, and only that one', async () => {
+  await createTorso();
+  mockDb.runSync("INSERT INTO routine (name) VALUES ('Pierna')");
+  await open('/routines');
+  expect(screen.getAllByTestId('lit-panel')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: /^Te toca/ })).toHaveTextContent(/Torso/);
 });
 
 test('R-19: a workout without a routine takes exercises on the way', async () => {

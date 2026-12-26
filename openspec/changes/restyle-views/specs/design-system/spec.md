@@ -18,6 +18,10 @@ R-27: A view with a next step SHALL show it in a lit panel, and SHALL NOT have m
 ### Requirement: Readable text
 R-02: Text SHALL have a contrast of at least 4.5:1 with its background in both themes, including the clearest part of the lit panel, and the edges of controls at least 3:1. A button, chip or key that shows its own text or icon needs no edge: that text or icon SHALL meet the contrast instead.
 
+#### Scenario: Secondary text on a finished set
+- **WHEN** a finished set shows the previous result in secondary color
+- **THEN** its contrast with the background of the row is at least 4.5:1 in both themes
+
 #### Scenario: Secondary text on the lit panel
 - **WHEN** the current set shows the previous result in secondary color
 - **THEN** its contrast with the clearest part of the panel is at least 4.5:1 in both themes

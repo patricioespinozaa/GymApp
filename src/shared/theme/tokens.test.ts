@@ -1,4 +1,4 @@
-import { palettes, type ColorName } from './tokens';
+import { lit, palettes, type ColorName } from './tokens';
 
 /** Relative luminance as WCAG 2 defines it. */
 function luminance(hex: string): number {
@@ -15,13 +15,22 @@ function contrast(a: string, b: string): number {
 }
 
 const pairs: [ColorName, ColorName[], number][] = [
-  ['ink', ['bg', 'surface', 'surfaceRaised', 'accentSoft'], 4.5],
-  ['inkMuted', ['bg', 'surface', 'surfaceRaised', 'accentSoft'], 4.5],
-  ['accentInk', ['bg', 'surface', 'accentSoft'], 4.5],
+  ['ink', ['bg', 'dock', 'surface', 'surfaceRaised'], 4.5],
+  ['inkMuted', ['bg', 'dock', 'surface', 'surfaceRaised'], 4.5],
+  ['accentInk', ['bg', 'dock', 'surface'], 4.5],
   ['danger', ['bg', 'surface'], 4.5],
   ['onAccent', ['accent'], 4.5],
   ['control', ['bg', 'surface', 'surfaceRaised'], 3],
 ];
+
+/** `front` over `back` with some opacity. */
+function mix(front: string, back: string, opacity: number): string {
+  const channels = [1, 3, 5].map((start) => {
+    const [a, b] = [front, back].map((hex) => parseInt(hex.slice(start, start + 2), 16));
+    return Math.round(a * opacity + b * (1 - opacity));
+  });
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
 
 describe.each(['dark', 'light'] as const)('R-02: contrast in the %s theme', (scheme) => {
   const cases = pairs.flatMap(([front, grounds, least]) =>
@@ -32,4 +41,13 @@ describe.each(['dark', 'light'] as const)('R-02: contrast in the %s theme', (sch
     const colors = palettes[scheme];
     expect(contrast(colors[front], colors[ground])).toBeGreaterThanOrEqual(least);
   });
+
+  test.each(['ink', 'inkMuted', 'accentInk', 'danger'] as const)(
+    '%s on the clearest part of the lit panel is at least 4.5',
+    (front) => {
+      const { ground, glow, strength, inkMuted, danger } = lit[scheme];
+      const colors = { ...palettes[scheme], inkMuted, danger };
+      expect(contrast(colors[front], mix(glow, ground[0], strength))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { size, space } from '@/shared/theme/tokens';
+import { radius, size, space } from '@/shared/theme/tokens';
 import { useTheme } from '@/shared/theme/use-theme';
 
 import { AppText } from './app-text';
@@ -21,7 +21,7 @@ interface Props {
   bottomInset?: number;
 }
 
-/** Main places of the app. */
+/** Main places of the app, in a bar that floats above the bottom edge. */
 export function TabBar({ items, current, onSelect, bottomInset = 0 }: Props) {
   const { colors } = useTheme();
   return (
@@ -29,11 +29,8 @@ export function TabBar({ items, current, onSelect, bottomInset = 0 }: Props) {
       accessibilityRole="tablist"
       style={[
         styles.bar,
-        {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.line,
-          paddingBottom: space.s + bottomInset,
-        },
+        { backgroundColor: colors.dock, borderColor: colors.line },
+        { marginBottom: space.s + bottomInset },
       ]}
     >
       {items.map(({ key, label, icon }) => {
@@ -46,6 +43,7 @@ export function TabBar({ items, current, onSelect, bottomInset = 0 }: Props) {
             onPress={() => onSelect(key)}
             style={styles.tab}
           >
+            {selected && <View style={[styles.light, { backgroundColor: colors.accentInk }]} />}
             <Icon name={icon} color={selected ? 'accentInk' : 'inkMuted'} />
             <AppText
               variant="caption"
@@ -64,16 +62,27 @@ export function TabBar({ items, current, onSelect, bottomInset = 0 }: Props) {
 
 const styles = StyleSheet.create({
   bar: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.l,
+    borderWidth: 1,
     flexDirection: 'row',
+    marginHorizontal: space.m,
+    marginTop: space.s,
     paddingHorizontal: space.s,
-    paddingTop: space.s,
   },
   tab: {
     alignItems: 'center',
     flex: 1,
     gap: space.xs,
     justifyContent: 'center',
-    minHeight: size.touchMain,
+    minHeight: size.touchMain + space.m,
+    paddingVertical: space.s,
+  },
+  light: {
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    height: 3,
+    position: 'absolute',
+    top: 0,
+    width: 32,
   },
 });

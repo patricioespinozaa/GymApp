@@ -9,6 +9,8 @@ import { IconButton } from './button';
 
 interface Props {
   title: string;
+  /** Small line above the title: the date, or what the view belongs to. */
+  caption?: string;
   /** Only in views opened from another one. */
   onBack?: () => void;
   /** Title next to the back button, for views that need the height. */
@@ -18,26 +20,30 @@ interface Props {
 }
 
 /** Top of a view, below the status bar. The title can take several lines. */
-export function ScreenHeader({ title, onBack, compact, children }: Props) {
+export function ScreenHeader({ title, caption, onBack, compact, children }: Props) {
   const insets = useSafeAreaInsets();
+  const words = (
+    <View accessible accessibilityRole="header" style={styles.words}>
+      {caption && (
+        <AppText variant="caption" color="inkMuted">
+          {caption}
+        </AppText>
+      )}
+      <AppText variant={compact ? 'numeralM' : 'title'}>{title}</AppText>
+    </View>
+  );
   return (
-    <View style={{ paddingTop: insets.top + space.s }}>
+    <View style={{ paddingTop: insets.top + (onBack ? space.s : space.l) }}>
       {onBack && (
         <View style={styles.bar}>
           <IconButton icon="back" accessibilityLabel="Volver" onPress={onBack} />
-          {compact && (
-            <AppText variant="heading" accessibilityRole="header" style={styles.title}>
-              {title}
-            </AppText>
-          )}
+          {compact && words}
           <View style={styles.actions}>{children}</View>
         </View>
       )}
       {!compact && (
         <View style={styles.titleRow}>
-          <AppText variant="title" accessibilityRole="header" style={styles.title}>
-            {title}
-          </AppText>
+          {words}
           {!onBack && children}
         </View>
       )}
@@ -50,7 +56,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: space.xs,
+    paddingLeft: space.xs,
+    paddingRight: space.s,
   },
   actions: { flexDirection: 'row' },
   titleRow: {
@@ -61,5 +68,5 @@ const styles = StyleSheet.create({
     paddingLeft: space.l,
     paddingRight: space.s,
   },
-  title: { flex: 1 },
+  words: { flex: 1 },
 });

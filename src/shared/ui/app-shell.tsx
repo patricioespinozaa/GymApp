@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ...base.colors,
       background: colors.bg,
       border: colors.line,
-      card: colors.surface,
+      card: colors.dock,
       primary: colors.accentInk,
       text: colors.ink,
     },

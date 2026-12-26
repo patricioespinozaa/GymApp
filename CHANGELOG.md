@@ -4,7 +4,8 @@ What a user can notice in each version.
 
 ## Unreleased
 
-- The app has its own look, with a dark and a light theme that follow the phone.
+- The app has its own look, with a dark and a light theme that follow the phone: dark wood and
+  matte black, with a warm light on what to do now.
 - Exercises: a library to search by name or muscle, with common exercises to start and your own.
 - Routines: as many as you want, with sets, repetitions or seconds, weight and rest for each exercise.
 - Workouts: train a routine or without one, next to what you did the last time. Each set is saved

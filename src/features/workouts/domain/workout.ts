@@ -44,6 +44,14 @@ export function countSets(exercises: WorkoutExercise[]): { done: number; total: 
   return { done: sets.filter(isDone).length, total: sets.length };
 }
 
+/** How much of each exercise is done, from 0 to 1. */
+export function progressOf(exercises: WorkoutExercise[]): number[] {
+  return exercises.map((entry) => {
+    const { done, total } = countSets([entry]);
+    return done / total;
+  });
+}
+
 /** Exercise to do now: the first with sets left. `null` if there are none. */
 export function currentExercise(exercises: WorkoutExercise[]): WorkoutExercise | null {
   return exercises.find((entry) => entry.sets.some((set) => !isDone(set))) ?? null;

@@ -11,6 +11,7 @@ test('formatClock shows minutes and seconds, never below zero', () => {
   expect(formatClock(84)).toBe('1:24');
   expect(formatClock(5)).toBe('0:05');
   expect(formatClock(-3)).toBe('0:00');
+  expect(formatClock(5050)).toBe('1:24:10');
 });
 
 test('formatMinutes shows hours only when there are some', () => {
