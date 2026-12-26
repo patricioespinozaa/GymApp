@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Write all artifacts in English.
+  Text the user sees is in Spanish: quote it as is.
+  Follow the steps in docs/workflow.md. The project rules are in CLAUDE.md and
+  take priority.
+
+rules:
+  proposal:
+    - Name the docs/features/ record (FNNNN) that tracks the change.
+    - Always state what is out of scope.
+    - Say whether the change adds or modifies views.
+  specs:
+    - Start each requirement's text with its R-NN identifier.
+  design:
+    - Say which folder owns each responsibility and what it imports, following docs/architecture.md.
+    - If there are views, list under "User Experience" their states (empty, loading, error, offline, permission denied) and the design system components they use.
+    - Cover, or mark as N/A, "Data and Migrations", "Permissions and Privacy", "Offline Behavior" and "Android Versions".
+  tasks:
+    - Tasks of half a day or less, each with the way to verify it.
+    - Types, lint, architecture check and tests pass at the end of each group.
+    - If there are views, include a check on a small and a large phone, light and dark.
+    - End with a group that updates the documentation, runs code-review at high and archives the change.

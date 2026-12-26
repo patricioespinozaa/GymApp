@@ -1,0 +1,35 @@
+name: Bug
+description: Something the app already does, but wrong.
+title: "BNNNN: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach personal data. Hide names, emails and tokens in screenshots.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+      description: Include the exact message, and a screenshot if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Screens and taps, in order. Say if the phone was offline.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: App 0.3.0, Pixel 8, Android 16
+    validations:
+      required: true

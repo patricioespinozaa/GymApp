@@ -1,0 +1,56 @@
+# Documentation
+
+**Building a feature?** Start with [`workflow.md`](workflow.md). The code is explained in
+[`architecture.md`](architecture.md).
+
+Single index of documents. Each PR that creates a document adds its row here.
+
+| folder | contents | prefix | template |
+|---|---|---|---|
+| `features/` | record of each feature; the design goes in OpenSpec | `F0001` | [template](features/_TEMPLATE.md) |
+| `fixes/` | correction of wrong behavior already in `main` | `B0001` | [template](fixes/_TEMPLATE.md) |
+| `adr/` | decisions that affect the whole project | `ADR-0001` | [template](adr/_TEMPLATE.md) |
+| `research/` | questions answered before building something | `R0001` | [template](research/_TEMPLATE.md) |
+| `audits/` | reviews with a defined scope | `A0001` | [template](audits/_TEMPLATE.md) |
+
+**Numbering:** each prefix has its own sequence. The next number is the highest in its
+table plus one, and numbers are never reused.
+
+**What to create** (everything starts with an issue):
+
+- Something new the app will do? → OpenSpec change and its record in `features/`.
+- Something it already does, but wrong? → fix (if trivial, the commit is enough).
+- Not sure whether or how it can be done? → research, then feature.
+- A rule that affects all the code? → ADR.
+
+## Features
+
+| ID | title | status | folder |
+|---|---|---|---|
+| — | — | — | — |
+
+## Fixes
+
+| ID | title | severity | status |
+|---|---|---|---|
+| — | — | — | — |
+
+## ADRs
+
+| ID | decision | status |
+|---|---|---|
+| [ADR-0001](adr/ADR-0001-feature-workflow.md) | One workflow for every feature, checked in CI | accepted |
+| [ADR-0002](adr/ADR-0002-mobile-stack.md) | Expo and TypeScript, organized by feature | proposed |
+| [ADR-0003](adr/ADR-0003-local-first-data.md) | Workouts live in a database on the phone | proposed |
+
+## Research
+
+| ID | question | status |
+|---|---|---|
+| — | — | — |
+
+## Audits
+
+| ID | title | date | status |
+|---|---|---|---|
+| — | — | — | — |
