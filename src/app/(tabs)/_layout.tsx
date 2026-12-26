@@ -6,6 +6,7 @@ import { TabBar, type TabItem } from '@/shared/ui/tab-bar';
 const items: TabItem[] = [
   { key: 'index', label: 'Hoy', icon: 'home' },
   { key: 'routines', label: 'Rutinas', icon: 'routines' },
+  { key: 'history', label: 'Historial', icon: 'calendar' },
   { key: 'exercises', label: 'Ejercicios', icon: 'dumbbell' },
 ];
 

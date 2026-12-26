@@ -111,6 +111,7 @@ test('R-11, R-12: an exercise that is not found is created', async () => {
   await press('button', 'Guardar');
   expect(screen).toHavePathname('/exercises');
   await press('button', /^Remo en anillas/);
+  await press('button', 'Editar');
   await write('Nombre', 'pullover');
   await press('button', 'Guardar');
   expect(visible('Ya tienes un ejercicio con ese nombre')).toBe(true);
@@ -126,6 +127,7 @@ test('R-13: an exercise in use is not deleted', async () => {
   await press('tab', 'Ejercicios');
   await write('Buscar ejercicio', 'Pullover');
   await press('button', /^Pullover/);
+  await press('button', 'Editar');
   expect(visible('Repeticiones. No se puede cambiar porque ya lo usas.')).toBe(true);
   expect(screen.queryByRole('button', { name: 'Segundos' })).toBeNull();
   await press('button', 'Eliminar ejercicio');
@@ -294,14 +296,86 @@ describe('a workout', () => {
     await press('tab', 'Ejercicios');
     await write('Buscar ejercicio', 'Pullover');
     await press('button', /^Pullover/);
+    await press('button', 'Editar');
     await press('button', 'Eliminar ejercicio');
     expect(alert.mock.lastCall?.[0]).toBe('Tiene series guardadas');
+  });
+});
+
+describe('looking back', () => {
+  const DAY = 24 * 60 * 60_000;
+  /** Trains one set of the routine and saves it, some days ago. */
+  async function train(weight: string, daysAgo: number) {
+    await press('button', 'Empezar');
+    await press('button', /^Peso, /);
+    for (const key of weight) await press('button', key);
+    await press('button', 'Guardar serie');
+    await press('button', 'Terminar');
+    await answer('Terminar');
+    await press('button', 'Listo');
+    mockDb.runSync(
+      `UPDATE workout SET started_at = started_at - ?, finished_at = finished_at - ?
+      WHERE id = (SELECT max(id) FROM workout)`,
+      daysAgo * DAY,
+      daysAgo * DAY,
+    );
+  }
+
+  beforeEach(async () => {
+    jest.setSystemTime(new Date(2026, 11, 26, 18));
+    await createTorso();
+  });
+
+  test('R-28, R-29: a workout is found in its month and deleted', async () => {
+    await train('5', 40);
+    await train('6', 0);
+    await press('tab', 'Historial');
+    expect(visible('Diciembre 2026')).toBe(true);
+    expect(visible('Sábado 26 · 1 serie · 1 min')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Mes siguiente' })).toBeDisabled();
+    await press('button', 'Mes anterior');
+    expect(visible('Noviembre 2026')).toBe(true);
+    expect(screen.getByLabelText('Días entrenados: 16')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mes anterior' })).toBeDisabled();
+
+    await press('button', /^Torso.*Lunes 16/);
+    await press('button', 'Eliminar entrenamiento');
+    expect(alert.mock.lastCall?.[0]).toBe('¿Eliminar este entrenamiento?');
+    await answer('Eliminar');
+    expect(visible('Sin entrenamientos este mes')).toBe(true);
+  });
+
+  test('R-30, R-31: the progress of an exercise', async () => {
+    await train('4', 14);
+    await press('tab', 'Ejercicios');
+    await write('Buscar ejercicio', 'Pullover');
+    await press('button', /^Pullover/);
+    expect(visible('La gráfica aparece desde la segunda sesión.')).toBe(true);
+    await press('button', 'Volver');
+    await press('tab', 'Hoy');
+    await train('6', 0);
+    await press('tab', 'Ejercicios');
+    await press('button', /^Pullover/);
+    const label = 'Mejor peso por sesión (kg): 4 el 12 dic, 6 el 26 dic';
+    expect(screen.getByRole('image', { name: label })).toBeTruthy();
+    expect(visible('6 × 8')).toBe(true);
+    await press('button', /^12 dic/);
+    expect(visible('Guardado · Sábado 12 de diciembre')).toBe(true);
+  });
+
+  test('R-30: an exercise that was never trained', async () => {
+    await screen.unmount();
+    await open('/exercises');
+    await write('Buscar ejercicio', 'Dominadas');
+    await press('button', /^Dominadas/);
+    expect(visible('Aún no lo has entrenado')).toBe(true);
   });
 });
 
 test('R-27: "Rutinas" lights the routine that is due, and only that one', async () => {
   await createTorso();
   mockDb.runSync("INSERT INTO routine (name) VALUES ('Pierna')");
+  await screen.unmount();
   await open('/routines');
   expect(screen.getAllByTestId('lit-panel')).toHaveLength(1);
   expect(screen.getByRole('button', { name: /^Te toca/ })).toHaveTextContent(/Torso/);

@@ -2,20 +2,20 @@
 
 ## 1. Rules and data
 
-- [ ] 1.1 Add months, the points of the chart and the marks of its axis, with tests (R-28, R-31)
-- [ ] 1.2 Read the workouts of a month and the sessions of an exercise; tests run on a database (R-28, R-30)
+- [x] 1.1 Add months, the points of the chart and the marks of its axis, with tests (R-28, R-31)
+- [x] 1.2 Read the workouts of a month and the sessions of an exercise; tests run on a database (R-28, R-30)
 
 ## 2. Views
 
-- [ ] 2.1 Add "Historial" and its tab, and deleting a workout; tests go through them (R-28, R-29)
-- [ ] 2.2 Add the progress of an exercise with its chart; tests go through it (R-30, R-31)
-- [ ] 2.3 Types, lint, architecture check and tests pass
+- [x] 2.1 Add "Historial" and its tab, and deleting a workout; tests go through them (R-28, R-29)
+- [x] 2.2 Add the progress of an exercise with its chart; tests go through it (R-30, R-31)
+- [x] 2.3 Types, lint, architecture check and tests pass
 
 ## 3. Close
 
-- [ ] 3.1 Look at both views at 360 and 430 dp wide, light and dark, with large text
-- [ ] 3.2 The Android bundle is exported without errors
-- [ ] 3.3 Update the feature record, the index, `CHANGELOG.md` and `README.md`
+- [x] 3.1 Look at both views at 360 and 430 dp wide, light and dark, with large text
+- [x] 3.2 The Android bundle is exported without errors
+- [x] 3.3 Update the feature record, the index, `CHANGELOG.md` and `README.md`
 
 ## Workflow follow-up
 

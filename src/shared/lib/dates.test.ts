@@ -1,4 +1,13 @@
-import { longDate, recentDate, weekStart } from './dates';
+import {
+  dayName,
+  longDate,
+  monthDays,
+  monthName,
+  monthStart,
+  recentDate,
+  shortDate,
+  weekStart,
+} from './dates';
 
 const at = (day: number, hour = 12) => new Date(2026, 11, day, hour).getTime();
 
@@ -22,4 +31,17 @@ test.each([28, 31])('the week of December %i starts on Monday the 28th', (day) =
 
 test('a Sunday belongs to the week that started before', () => {
   expect(weekStart(at(27))).toBe(at(21, 0));
+});
+
+test('months, also from their last day and over the end of the year', () => {
+  expect(monthName(monthStart(at(31), -1))).toBe('Noviembre 2026');
+  expect(monthName(monthStart(at(31), 1))).toBe('Enero 2027');
+  expect(monthDays(at(31))).toHaveLength(31);
+  expect(monthDays(new Date(2028, 1, 10).getTime())).toHaveLength(29);
+});
+
+test('short dates', () => {
+  expect(dayName(at(31))).toBe('Jueves 31');
+  expect(shortDate(at(31), at(31))).toBe('31 dic');
+  expect(shortDate(at(31), new Date(2027, 0, 2).getTime())).toBe('31 dic 2026');
 });

@@ -10,3 +10,4 @@ What a user can notice in each version.
 - Routines: as many as you want, with sets, repetitions or seconds, weight and rest for each exercise.
 - Workouts: train a routine or without one, next to what you did the last time. Each set is saved
   when you mark it, a timer counts the rest, and a summary shows your new marks.
+- History: every workout by month, and the progress of each exercise with its best weight and a chart.
