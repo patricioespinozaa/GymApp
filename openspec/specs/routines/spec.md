@@ -28,7 +28,7 @@ R-16: The user SHALL be able to move an exercise up and down in a routine, and t
 - **THEN** it is the first one, and it still is after opening the app again
 
 ### Requirement: Goal of an exercise
-R-17: Each exercise of a routine SHALL have a number of sets, a range of repetitions or seconds, an optional weight in kilograms and a rest. The app SHALL NOT save a goal without sets, without repetitions or whose range goes backwards.
+R-17: Each exercise of a routine SHALL have a number of sets, a range of repetitions or seconds, an optional weight in the unit of the user and a rest. The app SHALL NOT save a goal without sets, without repetitions or whose range goes backwards.
 
 #### Scenario: Weight with decimals
 - **WHEN** the user saves 3 sets of 8 to 12 with 5,5 kg and 120 seconds of rest

@@ -2,14 +2,14 @@
 
 | field | value |
 |---|---|
-| **Status** | `in progress` |
+| **Status** | `implemented` |
 | **Author** | patricioespinozaa |
 | **Created** | 2026-12-26 |
 | **Modules** | `src/features/settings/`, `src/shared/` |
-| **OpenSpec change** | [`add-settings`](../../openspec/changes/add-settings/) |
+| **OpenSpec change** | [`add-settings`](../../openspec/changes/archive/2026-12-26-add-settings/) |
 | **Views** | "Ajustes", "Unidad de peso", "Descanso entre series", "Tema" |
 | **Issue** | [#15](https://github.com/patricioespinozaa/GymApp/issues/15) |
-| **PR** | pending |
+| **PR** | [#17](https://github.com/patricioespinozaa/GymApp/pull/17) |
 | **Related** | [F0006](F0006-export-and-import.md) |
 
 ## Summary
@@ -28,17 +28,18 @@ The app decides all three. They are in the design that was chosen for "Ajustes".
 
 ## Specification
 
-- **Scope:** [`proposal.md`](../../openspec/changes/add-settings/proposal.md)
-- **Requirements and scenarios:** [`specs/`](../../openspec/changes/add-settings/specs/)
-- **Design and decisions:** [`design.md`](../../openspec/changes/add-settings/design.md)
-- **Tasks and tests:** [`tasks.md`](../../openspec/changes/add-settings/tasks.md)
+- **Scope:** [`proposal.md`](../../openspec/changes/archive/2026-12-26-add-settings/proposal.md)
+- **Requirements and scenarios:** [`specs/`](../../openspec/changes/archive/2026-12-26-add-settings/specs/)
+- **Design and decisions:** [`design.md`](../../openspec/changes/archive/2026-12-26-add-settings/design.md)
+- **Tasks and tests:** [`tasks.md`](../../openspec/changes/archive/2026-12-26-add-settings/tasks.md)
 
 ## Outcome
 
-Pending.
+The three settings are in "Ajustes". The theme has not been seen on a phone yet.
 
 ## History
 
 | date | author | change |
 |---|---|---|
 | 2026-12-26 | patricioespinozaa | created |
+| 2026-12-26 | patricioespinozaa | implemented; weights are compared as they are shown after the code review |
