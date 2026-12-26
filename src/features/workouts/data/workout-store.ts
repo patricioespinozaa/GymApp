@@ -11,18 +11,26 @@ export function activeWorkoutId(db: Database): number | null {
   return db.getFirstSync<{ id: number }>(sql)?.id ?? null;
 }
 
-/** Marked sets of an exercise in its last finished workout before a time. */
-function lastTime(db: Database, exerciseId: number, before: number): Effort[] {
-  return db.getAllSync<Effort>(
-    `SELECT weight_kg AS weightKg, amount FROM workout_set
+/**
+ * Marked sets of an exercise in its last finished workout before a time, by position. The ones
+ * that were left out have none. `turn` tells apart an exercise that appears more than once.
+ */
+function lastTime(
+  db: Database,
+  exerciseId: number,
+  turn: number,
+  before: number,
+): Map<number, Effort> {
+  const rows = db.getAllSync<Effort & { position: number }>(
+    `SELECT position, weight_kg AS weightKg, amount FROM workout_set
     WHERE workout_exercise_id = (
       SELECT entry.id FROM workout_exercise AS entry JOIN workout ON workout.id = workout_id
-      WHERE exercise_id = ? AND finished_at IS NOT NULL AND started_at < ?
-      ORDER BY started_at DESC, entry.position LIMIT 1
-    ) ORDER BY position`,
-    exerciseId,
-    before,
+      WHERE exercise_id = ? AND turn = ? AND finished_at IS NOT NULL AND started_at < ?
+      ORDER BY started_at DESC LIMIT 1
+    )`,
+    ...[exerciseId, turn, before],
   );
+  return new Map(rows.map(({ position, ...effort }) => [position, effort]));
 }
 
 function insertSet(db: Database, entryId: number, position: number, effort: Effort): void {
@@ -39,21 +47,26 @@ function insertSet(db: Database, entryId: number, position: number, effort: Effo
 function insertExercise(
   db: Database,
   workoutId: number,
-  { id, measure }: Exercise,
+  { id, measure, perSide }: Exercise,
   goal: Goal = firstGoal(measure),
 ): void {
+  const { position, turn } = db.getFirstSync<{ position: number; turn: number }>(
+    `SELECT coalesce(max(position), 0) + 1 AS position,
+      coalesce(max(turn) FILTER (WHERE exercise_id = ?), 0) + 1 AS turn
+    FROM workout_exercise WHERE workout_id = ?`,
+    id,
+    workoutId,
+  )!;
   const entryId = db.runSync(
     `INSERT INTO workout_exercise
-      (workout_id, exercise_id, position, goal_min, goal_max, rest_seconds)
-    SELECT ?, ?, coalesce(max(position), 0) + 1, ?, ?, ?
-    FROM workout_exercise WHERE workout_id = ?`,
-    ...[workoutId, id, goal.min, goal.max, goal.restSeconds],
-    workoutId,
+      (workout_id, exercise_id, position, turn, per_side, goal_min, goal_max, rest_seconds)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ...[workoutId, id, position, turn, perSide ? 1 : 0, goal.min, goal.max, goal.restSeconds],
   ).lastInsertRowId;
-  const previous = lastTime(db, id, Date.now());
-  for (let index = 0; index < goal.sets; index += 1) {
-    const effort = previous[index] ?? { weightKg: goal.weightKg, amount: goal.min };
-    insertSet(db, entryId, index + 1, effort);
+  const previous = lastTime(db, id, turn, Date.now());
+  for (let set = 1; set <= goal.sets; set += 1) {
+    const effort = previous.get(set) ?? { weightKg: goal.weightKg, amount: goal.min };
+    insertSet(db, entryId, set, effort);
   }
 }
 
@@ -85,31 +98,35 @@ interface WorkoutRow {
 interface EntryRow extends Pick<Exercise, 'name' | 'muscle' | 'measure'> {
   id: number;
   exerciseId: number;
+  turn: number;
   perSide: number;
   goalMin: number;
   goalMax: number;
   restSeconds: number;
 }
 
-type SetRow = Effort & { id: number; entryId: number; doneAt: number | null };
+type SetRow = Effort & { id: number; entryId: number; position: number; doneAt: number | null };
 
 /** `null` if it does not exist. */
 export function getWorkout(db: Database, id: number): Workout | null {
   const workout = db.getFirstSync<WorkoutRow>(
     `SELECT name, started_at AS startedAt, finished_at AS finishedAt,
-      rest_ends_at AS restEndsAt, rest_seconds AS restSeconds FROM workout WHERE id = ?`,
+      CASE WHEN rest_set_id IS NOT NULL THEN rest_ends_at END AS restEndsAt,
+      rest_seconds AS restSeconds
+    FROM workout WHERE id = ?`,
     id,
   );
   if (!workout) return null;
   const entries = db.getAllSync<EntryRow>(
     `SELECT entry.id, goal_min AS goalMin, goal_max AS goalMax, rest_seconds AS restSeconds,
-      exercise.id AS exerciseId, name, muscle, measure, per_side AS perSide
+      exercise.id AS exerciseId, name, muscle, measure, turn, entry.per_side AS perSide
     FROM workout_exercise AS entry JOIN exercise ON exercise.id = exercise_id
     WHERE workout_id = ? ORDER BY position`,
     id,
   );
   const sets = db.getAllSync<SetRow>(
-    `SELECT id, workout_exercise_id AS entryId, weight_kg AS weightKg, amount, done_at AS doneAt
+    `SELECT id, workout_exercise_id AS entryId, position, weight_kg AS weightKg, amount,
+      done_at AS doneAt
     FROM workout_set
     WHERE workout_exercise_id IN (SELECT id FROM workout_exercise WHERE workout_id = ?)
     ORDER BY position`,
@@ -123,7 +140,7 @@ export function getWorkout(db: Database, id: number): Workout | null {
     finishedAt,
     rest: restEndsAt === null ? null : { endsAt: restEndsAt, seconds: restSeconds ?? 0 },
     exercises: entries.map((entry) => {
-      const previous = lastTime(db, entry.exerciseId, startedAt);
+      const previous = lastTime(db, entry.exerciseId, entry.turn, startedAt);
       return {
         id: entry.id,
         exercise: {
@@ -138,7 +155,10 @@ export function getWorkout(db: Database, id: number): Workout | null {
         restSeconds: entry.restSeconds,
         sets: sets
           .filter((set) => set.entryId === entry.id)
-          .map(({ entryId, ...set }, index) => ({ ...set, previous: previous[index] ?? null })),
+          .map(({ entryId, position, ...set }) => ({
+            ...set,
+            previous: previous.get(position) ?? null,
+          })),
       };
     }),
   };
@@ -169,6 +189,15 @@ export function addSet(db: Database, entryId: number): void {
 /** Removes a set, and its exercise if it was the only one. */
 export function removeSet(db: Database, setId: number): void {
   write(db, () => {
+    // The ones that follow move up, so that a gap is always a set that was not marked.
+    db.runSync(
+      `UPDATE workout_set SET position = position - 1 WHERE EXISTS (
+        SELECT 1 FROM workout_set AS gone WHERE gone.id = ?
+        AND gone.workout_exercise_id = workout_set.workout_exercise_id
+        AND gone.position < workout_set.position
+      )`,
+      setId,
+    );
     db.runSync('DELETE FROM workout_set WHERE id = ?', setId);
     db.runSync(
       'DELETE FROM workout_exercise WHERE id NOT IN (SELECT workout_exercise_id FROM workout_set)',
@@ -177,8 +206,8 @@ export function removeSet(db: Database, setId: number): void {
 }
 
 /**
- * Saves what was done in a set and marks it. The first time, it starts the rest and gives the
- * weight to the sets to do that follow and had the same one.
+ * Saves what was done in a set and marks it. The first time, it starts the rest, if the exercise
+ * has one, and gives the weight to the sets to do that follow and had the same one.
  */
 export function recordSet(db: Database, setId: number, { weightKg, amount }: Effort): void {
   write(db, () => {
@@ -207,9 +236,10 @@ export function recordSet(db: Database, setId: number, { weightKg, amount }: Eff
       WHERE workout_exercise_id = ? AND position > ? AND done_at IS NULL AND weight_kg IS ?`,
       ...[weightKg, set.entryId, set.position, set.weightKg],
     );
-    if (set.doneAt === null && set.restSeconds > 0) {
+    if (set.doneAt === null) {
       db.runSync(
-        'UPDATE workout SET rest_ends_at = ?, rest_seconds = ? WHERE id = ?',
+        'UPDATE workout SET rest_set_id = ?, rest_ends_at = ?, rest_seconds = ? WHERE id = ?',
+        set.restSeconds > 0 ? setId : null,
         ...[now + set.restSeconds * 1000, set.restSeconds, set.workoutId],
       );
     }
@@ -217,10 +247,10 @@ export function recordSet(db: Database, setId: number, { weightKg, amount }: Eff
 }
 
 /** Leaves a set to do again, with its values. The rest that it started stops. */
-export function unmarkSet(db: Database, workoutId: number, setId: number): void {
+export function unmarkSet(db: Database, setId: number): void {
   write(db, () => {
     db.runSync('UPDATE workout_set SET done_at = NULL WHERE id = ?', setId);
-    db.runSync('UPDATE workout SET rest_ends_at = NULL WHERE id = ?', workoutId);
+    db.runSync('UPDATE workout SET rest_set_id = NULL WHERE rest_set_id = ?', setId);
   });
 }
 
@@ -236,7 +266,7 @@ export function adjustRest(db: Database, workoutId: number, seconds: number): vo
 }
 
 export function stopRest(db: Database, workoutId: number): void {
-  write(db, () => db.runSync('UPDATE workout SET rest_ends_at = NULL WHERE id = ?', workoutId));
+  write(db, () => db.runSync('UPDATE workout SET rest_set_id = NULL WHERE id = ?', workoutId));
 }
 
 /** Ends a workout and leaves out what is not marked. Throws if nothing is. */
@@ -259,7 +289,7 @@ export function finishWorkout(db: Database, id: number): void {
       id,
     );
     db.runSync(
-      'UPDATE workout SET finished_at = ?, rest_ends_at = NULL WHERE id = ?',
+      'UPDATE workout SET finished_at = ?, rest_set_id = NULL WHERE id = ?',
       endOf(last, Date.now()),
       id,
     );

@@ -2,6 +2,7 @@ import type { Exercise } from '@/features/exercises';
 
 import { nextRoutine, trainedDays } from './today';
 import {
+  bestByExercise,
   bestOf,
   currentExercise,
   endOf,
@@ -43,6 +44,12 @@ describe('R-25: best set', () => {
     [effort(5, 20), effort(5.5, 10), false],
     [effort(null, 12), effort(null, 10), true],
   ])('%j over %j: %s', (a, b, expected) => expect(isBetter(a, b)).toBe(expected));
+
+  test('of an exercise that appears twice, only one', () => {
+    const twice = [entry([effort(5, 12)], true), entry([effort(6, 8)], true)];
+    expect(bestByExercise(twice)).toMatchObject([{ best: effort(6, 8) }]);
+    expect(bestByExercise([entry([effort(5, 12)], false)])).toEqual([]);
+  });
 
   test('of several', () => {
     expect(bestOf([effort(5, 12), effort(5.5, 8), effort(5.5, 9)])).toEqual(effort(5.5, 9));

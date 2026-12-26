@@ -29,15 +29,18 @@ export function ExerciseSets({ workoutId, entry, onComplete }: Props) {
   const current = sets.find((set) => !isDone(set));
 
   const toggle = (set: WorkoutSet) => {
-    const saved = attempt(() =>
-      isDone(set) ? unmarkSet(db, workoutId, set.id) : recordSet(db, set.id, set),
-    );
+    if (isDone(set)) {
+      setFailed(null);
+      trySave(() => unmarkSet(db, set.id));
+      return;
+    }
+    const saved = attempt(() => recordSet(db, set.id, set));
     setFailed(saved ? null : set.id);
     if (saved && set === current && sets.filter((one) => !isDone(one)).length === 1) onComplete();
   };
   const stateOf = (set: WorkoutSet) => {
-    if (set.id === failed) return 'failed';
     if (isDone(set)) return 'done';
+    if (set.id === failed) return 'failed';
     return set === current ? 'current' : 'pending';
   };
   const remove = () =>

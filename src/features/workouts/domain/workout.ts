@@ -18,6 +18,7 @@ export interface WorkoutSet extends Effort {
 
 export interface WorkoutExercise {
   id: number;
+  /** `perSide` is how it was done in this workout, even if the exercise changes later. */
   exercise: Exercise;
   goalMin: number;
   goalMax: number;
@@ -69,6 +70,18 @@ export function bestOf<T extends Effort>(efforts: T[]): T | null {
     (best, one) => (best && !isBetter(one, best) ? best : one),
     null,
   );
+}
+
+/** Best marked set of each exercise, once even if it appears more than once. */
+export function bestByExercise(
+  exercises: WorkoutExercise[],
+): { exercise: Exercise; best: WorkoutSet }[] {
+  const all = new Map(exercises.map(({ exercise }) => [exercise.id, exercise]));
+  return [...all.values()].flatMap((exercise) => {
+    const same = exercises.filter((entry) => entry.exercise.id === exercise.id);
+    const best = bestOf(same.flatMap(({ sets }) => sets.filter(isDone)));
+    return best ? [{ exercise, best }] : [];
+  });
 }
 
 const HOUR = 3_600_000;

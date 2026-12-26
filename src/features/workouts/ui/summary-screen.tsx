@@ -13,7 +13,14 @@ import { ScreenHeader } from '@/shared/ui/screen-header';
 import { Stat } from '@/shared/ui/stat';
 
 import { bestBefore } from '../data/workout-store';
-import { bestOf, countSets, isBetter, minutesBetween, volumeKg, type Workout } from '../domain/workout';
+import {
+  bestByExercise,
+  countSets,
+  isBetter,
+  minutesBetween,
+  volumeKg,
+  type Workout,
+} from '../domain/workout';
 import { doneText, effortText, text } from './text';
 
 interface Props {
@@ -26,10 +33,9 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
   const { colors } = useTheme();
   const { name, startedAt, exercises } = workout;
   const marks = useStored((db) =>
-    exercises.flatMap(({ id, exercise, sets }) => {
-      const best = bestOf(sets);
+    bestByExercise(exercises).filter(({ exercise, best }) => {
       const before = bestBefore(db, exercise.id, startedAt);
-      return best && before && isBetter(best, before) ? [{ id, exercise, best }] : [];
+      return before && isBetter(best, before);
     }),
   );
 
@@ -48,8 +54,8 @@ export function SummaryScreen({ workout, finishedAt }: Props) {
           <Stat value={String(countSets(exercises).done)} label={text.sets} />
           <Stat value={formatThousands(volumeKg(exercises))} unit="kg" label={text.volume} />
         </View>
-        {marks.map(({ id, exercise, best }) => (
-          <View key={id} style={[styles.mark, { backgroundColor: colors.accentSoft }]}>
+        {marks.map(({ exercise, best }) => (
+          <View key={exercise.id} style={[styles.mark, { backgroundColor: colors.accentSoft }]}>
             <AppText variant="caption" color="accentInk">
               {text.mark}
             </AppText>

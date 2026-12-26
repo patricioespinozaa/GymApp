@@ -23,7 +23,9 @@ See `proposal.md` for the motivation. F0002 brought the database, exercises and 
 - **The workout in progress is a row like any other**, without an end time. There is nothing to restore after closing the app.
 - **The sets are created when the workout starts**, filled in from the last time or from the goal. Marking one only writes the time it was done.
 - **The rest is saved as the time it ends**, not as a counter. Leaving the app does not stop it, and there is no process in the background.
-- **A workout keeps the name of its routine**, so renaming or deleting the routine does not change the past.
+- **The rest belongs to the set that started it.** Unmarking or removing that set stops it, and no other does.
+- **An exercise can appear twice in a workout.** `turn` tells each appearance apart, so that a heavy block and a light one keep their own last time. The mark is one for the exercise.
+- **A workout keeps the name of its routine**, so renaming or deleting the routine does not change the past. It also keeps whether each exercise was done one side at a time, which counts for the volume.
 - **A route puts "Empezar" in the routine.** `workouts` uses `routines`, so `routines` cannot import it back.
 - **Best set:** the heaviest one and, with the same weight, the one with more repetitions or seconds. It needs no formula and the user can check it.
 - **Volume** is weight by repetitions, twice for one side at a time. Sets without weight or in seconds add nothing.

@@ -18,7 +18,7 @@ R-19: The user SHALL be able to start a workout from a routine or without one, a
 - **THEN** its button says "Seguir entrenando" and opens the workout in progress
 
 ### Requirement: The last time in sight
-R-20: Each set SHALL show what was done in the same set of the last finished workout with that exercise, and SHALL come filled in with it.
+R-20: Each set SHALL show what was done in the same set of the last finished workout with that exercise, and SHALL come filled in with it. An exercise that appears more than once SHALL keep each appearance apart.
 
 #### Scenario: Second workout
 - **WHEN** the last time the first set of "Pullover" was 7,5 kg for 12 repetitions
@@ -39,7 +39,7 @@ R-22: The user SHALL be able to change the weight and the repetitions or seconds
 - **THEN** that set is marked and the other two are filled in with 5,5 kg
 
 ### Requirement: Rest between sets
-R-23: After a set is marked, the app SHALL count the rest of its exercise. The user SHALL be able to add or take away 15 seconds and to skip it. The count SHALL be right after leaving the app, and the phone SHALL vibrate when it ends with the workout on screen.
+R-23: After a set is marked, the app SHALL count the rest of its exercise. The user SHALL be able to add or take away 15 seconds and to skip it. The count SHALL be right after leaving the app, and the phone SHALL vibrate when it ends with the workout on screen. Unmarking or removing the set that started the rest SHALL stop it.
 
 #### Scenario: Leaving the app
 - **WHEN** a rest of 90 seconds starts, the user leaves the app for 60 seconds and comes back

@@ -77,12 +77,13 @@ export function ExerciseFormScreen({ id, name = '' }: Props) {
   };
 
   const remove = (exercise: Exercise) => {
-    if (routines.length > 0) {
-      Alert.alert(text.inUseTitle, text.inUseDetail(routines), [{ text: text.ok }]);
-      return;
-    }
+    // First, because taking it out of the routines would not help.
     if (recorded) {
       Alert.alert(text.recordedTitle, text.recordedDetail, [{ text: text.ok }]);
+      return;
+    }
+    if (routines.length > 0) {
+      Alert.alert(text.inUseTitle, text.inUseDetail(routines), [{ text: text.ok }]);
       return;
     }
     Alert.alert(text.removeTitle(exercise.name), text.removeDetail, [

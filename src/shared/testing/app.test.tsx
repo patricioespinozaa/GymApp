@@ -184,7 +184,9 @@ describe('a workout', () => {
     expect(box(1)).not.toBeChecked();
     expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(true);
     run.mockRestore();
-    await press('checkbox', 'Serie 1 hecha');
+    // It can also be saved from its own view.
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Peso, sin peso' })[0]);
+    await press('button', 'Guardar serie');
     expect(box(1)).toBeChecked();
     expect(visible('No se guardó. Toca la casilla para reintentar.')).toBe(false);
     log.mockRestore();
@@ -283,7 +285,6 @@ describe('a workout', () => {
   test('R-13: an exercise with recorded sets is not deleted', async () => {
     await press('checkbox', 'Serie 1 hecha');
     await press('button', 'Volver');
-    mockDb.runSync('DELETE FROM routine');
     await press('tab', 'Ejercicios');
     await write('Buscar ejercicio', 'Pullover');
     await press('button', /^Pullover/);

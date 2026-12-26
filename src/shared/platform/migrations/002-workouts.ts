@@ -1,6 +1,10 @@
 import type { Database } from '../database';
 
-/** Times are milliseconds since 1970. A workout without `finished_at` is in progress. */
+/**
+ * Times are milliseconds since 1970. A workout without `finished_at` is in progress.
+ * `rest_set_id` is the marked set that started the rest: without it, no rest is running. `turn`
+ * counts the times that an exercise appears in a workout, from 1.
+ */
 export function workouts(db: Database): void {
   db.execSync(`
     CREATE TABLE workout (
@@ -9,6 +13,7 @@ export function workouts(db: Database): void {
       name TEXT NOT NULL,
       started_at INTEGER NOT NULL,
       finished_at INTEGER,
+      rest_set_id INTEGER REFERENCES workout_set ON DELETE SET NULL,
       rest_ends_at INTEGER,
       rest_seconds INTEGER
     );
@@ -17,6 +22,8 @@ export function workouts(db: Database): void {
       workout_id INTEGER NOT NULL REFERENCES workout ON DELETE CASCADE,
       exercise_id INTEGER NOT NULL REFERENCES exercise ON DELETE RESTRICT,
       position INTEGER NOT NULL,
+      turn INTEGER NOT NULL,
+      per_side INTEGER NOT NULL,
       goal_min INTEGER NOT NULL,
       goal_max INTEGER NOT NULL,
       rest_seconds INTEGER NOT NULL

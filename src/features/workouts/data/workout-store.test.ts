@@ -15,6 +15,7 @@ import {
   lastRoutineId,
   recentWorkouts,
   recordSet,
+  removeFromWorkout,
   removeSet,
   startWorkout,
   startsSince,
@@ -74,13 +75,79 @@ test('R-20: the sets come filled in with the last time', () => {
   expect(second[2]).toMatchObject({ weightKg: 7.5, amount: 8, previous: null });
 });
 
+test('R-20: a set that was left out does not move the others', () => {
+  recordSet(db, sets()[1].id, { weightKg: 8, amount: 10 });
+  finishWorkout(db, workout);
+  jest.setSystemTime(START + 48 * 60 * MINUTE);
+  expect(sets(start()).map(({ previous }) => previous)).toEqual([
+    null,
+    { weightKg: 8, amount: 10 },
+    null,
+  ]);
+});
+
+test('R-20: a removed set is not a set that was left out', () => {
+  removeSet(db, sets()[0].id);
+  recordSet(db, sets()[0].id, { weightKg: 8, amount: 10 });
+  finishWorkout(db, workout);
+  jest.setSystemTime(START + 48 * 60 * MINUTE);
+  expect(sets(start())[0].previous).toEqual({ weightKg: 8, amount: 10 });
+});
+
+test('R-20: an exercise that appears twice remembers each time apart', () => {
+  addExercises(db, torso, [pick('Pullover')]);
+  deleteWorkout(db, workout);
+  workout = start();
+  const [heavy, , light] = read().exercises;
+  recordSet(db, heavy.sets[0].id, { weightKg: 20, amount: 6 });
+  recordSet(db, light.sets[0].id, { weightKg: 10, amount: 15 });
+  finishWorkout(db, workout);
+  jest.setSystemTime(START + 48 * 60 * MINUTE);
+  const [first, , last] = read(start()).exercises;
+  expect(first.sets[0]).toMatchObject({ weightKg: 20, amount: 6 });
+  expect(last.sets[0]).toMatchObject({ weightKg: 10, amount: 15 });
+});
+
+test('R-23: only the set that started the rest stops it', () => {
+  const [one, two] = sets();
+  recordSet(db, one.id, one);
+  recordSet(db, two.id, two);
+  unmarkSet(db, one.id);
+  expect(read().rest).not.toBeNull();
+  removeSet(db, two.id);
+  expect(read().rest).toBeNull();
+  recordSet(db, one.id, one);
+  removeFromWorkout(db, read().exercises[0].id);
+  expect(read().rest).toBeNull();
+});
+
+test('R-23: a set without rest ends the one that was running', () => {
+  const second = getRoutine(db, torso)!.exercises[1];
+  saveGoal(db, second.id, { ...second.goal, restSeconds: 0 });
+  deleteWorkout(db, workout);
+  workout = start();
+  recordSet(db, sets()[0].id, sets()[0]);
+  expect(read().rest).not.toBeNull();
+  const other = read().exercises[1].sets[0];
+  recordSet(db, other.id, other);
+  expect(read().rest).toBeNull();
+});
+
+test('R-25: changing an exercise does not change the workouts that have it', () => {
+  recordSet(db, sets()[0].id, sets()[0]);
+  finishWorkout(db, workout);
+  const { perSide } = pick('Pullover');
+  db.runSync('UPDATE exercise SET per_side = 1 - per_side');
+  expect(read().exercises[0].exercise.perSide).toBe(perSide);
+});
+
 test('R-21, R-23: marking a set saves its time and starts the rest', () => {
   recordSet(db, sets()[0].id, sets()[0]);
   expect(sets()[0].doneAt).toBe(START);
   expect(read().rest).toEqual({ endsAt: START + 90_000, seconds: 90 });
   adjustRest(db, workout, -15);
   expect(read().rest).toEqual({ endsAt: START + 75_000, seconds: 75 });
-  unmarkSet(db, workout, sets()[0].id);
+  unmarkSet(db, sets()[0].id);
   expect(sets()[0]).toMatchObject({ doneAt: null, weightKg: 7.5 });
   expect(read().rest).toBeNull();
 });
