@@ -4,8 +4,8 @@ An Android app to record gym workouts: exercises, sets, weight, repetitions and 
 It keeps everything on the phone, works without a connection and has no limit of routines
 or workouts.
 
-Status: in development. The app opens on "Componentes", a temporary screen with the controls
-of the design system. Nothing can be saved yet.
+Status: in development. Exercises and routines can be written and are saved on the phone.
+Workouts cannot be recorded yet.
 
 ## Run it
 

@@ -18,8 +18,9 @@ src/
 └── shared/
     ├── theme/            design system tokens
     ├── ui/               design system components
-    ├── platform/         database connection, notifications and other phone services
-    └── lib/              small helpers in plain TypeScript
+    ├── platform/         database, its migrations, notifications and other phone services
+    ├── lib/              small helpers in plain TypeScript
+    └── testing/          database for the tests, and the tests of whole flows
 ```
 
 Imports go in one direction:
@@ -47,6 +48,12 @@ change the other.
 A feature uses another one only through its `index.ts`, and never in a circle. Start a
 feature with the folders it needs: one without storage has no `data/`.
 
+## Data
+
+The database has one version and one list of migrations, in `shared/platform/migrations/`.
+The stores in each `data/` folder write through `write()`, which saves everything or nothing
+and tells the views. A view reads with `useStored()`, so it never keeps a copy of its own.
+
 ## Example: saving a set
 
 1. `src/app/workout/[id].tsx` reads the id and shows `WorkoutScreen` from
@@ -59,5 +66,5 @@ Weights are stored in kilograms and converted only when shown.
 
 ## Decisions still open
 
-Each one gets an ADR when the first feature needs it, not before: shared state, backup or sync
+Each one gets an ADR when the first feature needs it, not before: backup or sync
 between phones, sign-in, Health Connect, languages.

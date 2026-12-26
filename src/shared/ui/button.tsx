@@ -66,16 +66,28 @@ interface IconButtonProps {
   /** Read by the screen reader, since there is no text. */
   accessibilityLabel: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
-export function IconButton({ icon, accessibilityLabel, onPress }: IconButtonProps) {
+export function IconButton({
+  icon,
+  accessibilityLabel,
+  onPress,
+  disabled = false,
+}: IconButtonProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.icon, pressed && { backgroundColor: colors.surface }]}
+      style={({ pressed }) => [
+        styles.icon,
+        pressed && { backgroundColor: colors.surface },
+        disabled && styles.disabled,
+      ]}
     >
       <Icon name={icon} />
     </Pressable>

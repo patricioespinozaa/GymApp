@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     fontFamily: type.body.fontFamily,
     fontSize: type.body.fontSize,
     minHeight: size.touch,
+    minWidth: 0,
     paddingVertical: space.s,
   },
 });
