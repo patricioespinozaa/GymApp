@@ -1,4 +1,4 @@
-import { SettingsScreen } from '@/features/backup';
+import { SettingsScreen } from '@/features/settings';
 
 export default function Settings() {
   return <SettingsScreen />;

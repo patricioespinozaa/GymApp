@@ -1,6 +1,7 @@
 import type { Exercise } from '@/features/exercises';
 import { firstGoal, getRoutine, type Goal } from '@/features/routines';
 import type { Database } from '@/shared/platform/database';
+import { getSetting } from '@/shared/platform/settings';
 import { write } from '@/shared/platform/stored';
 
 import { endOf, type Effort, type Workout } from '../domain/workout';
@@ -48,7 +49,7 @@ function insertExercise(
   db: Database,
   workoutId: number,
   { id, measure, perSide }: Exercise,
-  goal: Goal = firstGoal(measure),
+  goal: Goal = firstGoal(measure, getSetting(db, 'restSeconds')),
 ): void {
   const { position, turn } = db.getFirstSync<{ position: number; turn: number }>(
     `SELECT coalesce(max(position), 0) + 1 AS position,
@@ -233,7 +234,7 @@ export function recordSet(db: Database, setId: number, { weightKg, amount }: Eff
     );
     db.runSync(
       `UPDATE workout_set SET weight_kg = ?
-      WHERE workout_exercise_id = ? AND position > ? AND done_at IS NULL AND weight_kg IS ?`,
+      WHERE workout_exercise_id = ? AND position > ? AND done_at IS NULL AND round(weight_kg, 2) IS round(?, 2)`,
       ...[weightKg, set.entryId, set.position, set.weightKg],
     );
     if (set.doneAt === null) {
@@ -308,7 +309,7 @@ export function bestBefore(db: Database, exerciseId: number, time: number): Effo
     JOIN workout_exercise AS entry ON entry.id = workout_exercise_id
     JOIN workout ON workout.id = workout_id
     WHERE exercise_id = ? AND finished_at IS NOT NULL AND started_at < ?
-    ORDER BY coalesce(weight_kg, 0) DESC, amount DESC LIMIT 1`,
+    ORDER BY round(coalesce(weight_kg, 0), 2) DESC, amount DESC LIMIT 1`,
     exerciseId,
     time,
   );

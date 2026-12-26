@@ -1,5 +1,6 @@
 import type { Exercise } from '@/features/exercises';
-import { formatClock, formatNumber } from '@/shared/lib/format';
+import { formatClock } from '@/shared/lib/format';
+import { formatWeight, type WeightUnit } from '@/shared/lib/weight';
 
 import type { GoalProblem } from '../domain/goal-entry';
 import type { Goal } from '../domain/routine';
@@ -70,6 +71,6 @@ export function goalText({ measure, perSide }: Exercise, goal: Goal): string {
 }
 
 /** Nothing without extra weight. */
-export function weightText({ weightKg }: Goal): string | undefined {
-  return weightKg === null ? undefined : `${formatNumber(weightKg)} kg`;
+export function weightText({ weightKg }: Goal, unit: WeightUnit): string | undefined {
+  return weightKg === null ? undefined : `${formatWeight(weightKg, unit)} ${unit}`;
 }

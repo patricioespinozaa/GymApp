@@ -41,6 +41,7 @@ describe('R-25: best set', () => {
     [effort(5.5, 11), effort(5.5, 10), true],
     [effort(6, 5), effort(5.5, 10), true],
     [effort(5.5, 10), effort(5.5, 10), false],
+    [effort(5.502, 10), effort(5.5, 10), false],
     [effort(5, 20), effort(5.5, 10), false],
     [effort(null, 12), effort(null, 10), true],
   ])('%j over %j: %s', (a, b, expected) => expect(isBetter(a, b)).toBe(expected));

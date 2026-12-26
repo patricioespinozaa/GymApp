@@ -208,6 +208,14 @@ test('R-25, R-26: what the summary and "Hoy" read', () => {
   expect(lastRoutineId(db)).toBe(torso);
 });
 
+test('R-35: a weight typed in pounds is not better than the same one in kilograms', () => {
+  recordSet(db, sets()[0].id, { weightKg: 5.502, amount: 10 });
+  recordSet(db, sets()[1].id, { weightKg: 5.5, amount: 12 });
+  finishWorkout(db, workout);
+  const best = { weightKg: 5.5, amount: 12 };
+  expect(bestBefore(db, pick('Pullover').id, START + 1)).toEqual(best);
+});
+
 test('R-28, R-30: a finished workout is in its month and in the sessions of its exercises', () => {
   addToWorkout(db, workout, [pick('Pullover')]);
   const { id } = pick('Pullover');

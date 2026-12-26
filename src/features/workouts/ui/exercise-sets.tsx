@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { useSetting } from '@/shared/platform/settings';
 import { useDatabase } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
@@ -28,6 +29,7 @@ interface Props {
 /** The exercise that is open in a workout, with its sets. */
 export function ExerciseSets({ workoutId, entry, position, onComplete }: Props) {
   const db = useDatabase();
+  const unit = useSetting('weightUnit');
   const [failed, setFailed] = useState<number | null>(null);
   const { exercise, sets } = entry;
   const current = sets.find((set) => !isDone(set));
@@ -58,7 +60,7 @@ export function ExerciseSets({ workoutId, entry, position, onComplete }: Props) 
       params: { id: workoutId, set: set.id, field },
     });
   const last = (set: WorkoutSet) =>
-    set.previous ? effortText(set.previous, exercise.measure) : undefined;
+    set.previous ? effortText(set.previous, exercise.measure, unit) : undefined;
   const rows = (some: WorkoutSet[]) =>
     some.length > 0 && (
       <Panel>
@@ -66,7 +68,7 @@ export function ExerciseSets({ workoutId, entry, position, onComplete }: Props) 
           <SetRow
             key={set.id}
             number={sets.indexOf(set) + 1}
-            effort={effortText(set, exercise.measure)}
+            effort={effortText(set, exercise.measure, unit)}
             previous={last(set)}
             state={isDone(set) ? 'done' : set.id === failed ? 'failed' : 'pending'}
             onEdit={() => edit(set, set.weightKg === null ? 'amount' : 'weight')}
@@ -96,7 +98,7 @@ export function ExerciseSets({ workoutId, entry, position, onComplete }: Props) 
           number={place + 1}
           total={sets.length}
           previous={last(current)}
-          values={setValues(current, exercise.measure)}
+          values={setValues(current, exercise.measure, unit)}
           failed={current.id === failed}
           onEdit={(value) => edit(current, value === 0 ? 'weight' : 'amount')}
           onMark={() => toggle(current)}

@@ -33,6 +33,7 @@ table plus one, and numbers are never reused.
 | [F0004](features/F0004-warm-look.md) | Warm look | implemented | `src/shared/`, `src/features/` |
 | [F0005](features/F0005-history-and-progress.md) | History and progress | implemented | `src/features/workouts/` |
 | [F0006](features/F0006-export-and-import.md) | Export and import | implemented | `src/features/backup/` |
+| [F0007](features/F0007-settings.md) | Unit, rest and theme | implemented | `src/features/settings/` |
 
 ## Fixes
 

@@ -1,4 +1,5 @@
 import type { Exercise } from '@/features/exercises';
+import { weightDifference } from '@/shared/lib/weight';
 
 /** What was done in a set, or what is about to be. */
 export interface Effort {
@@ -69,7 +70,7 @@ export function volumeKg(exercises: WorkoutExercise[]): number {
 
 /** Whether `a` is more than `b`: more weight or, with the same, more repetitions or seconds. */
 export function isBetter(a: Effort, b: Effort): boolean {
-  const difference = (a.weightKg ?? 0) - (b.weightKg ?? 0);
+  const difference = weightDifference(a.weightKg ?? 0, b.weightKg ?? 0);
   return difference > 0 || (difference === 0 && a.amount > b.amount);
 }
 

@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { listExercises, muscleNames, type Exercise } from '@/features/exercises';
 import { shortDate } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
+import { formatWeight, inUnit } from '@/shared/lib/weight';
+import { useSetting } from '@/shared/platform/settings';
 import { useStored } from '@/shared/platform/stored';
 import { space } from '@/shared/theme/tokens';
 import { AppText } from '@/shared/ui/app-text';
@@ -30,9 +32,15 @@ interface SummaryProps {
 }
 
 function Summary({ exercise: { measure }, sessions, now }: SummaryProps) {
+  const unit = useSetting('weightUnit');
   const best = bestOf(sessions.flatMap(({ sets }) => sets))!;
-  const { shows, points } = progressOver(sessions);
-  const title = text.progressTitle[shows === 'weight' ? 'weight' : measure];
+  const { shows, points: saved } = progressOver(sessions);
+  const points =
+    shows === 'weight'
+      ? saved.map(({ time, value }) => ({ time, value: inUnit(value, unit) }))
+      : saved;
+  const title =
+    shows === 'weight' ? text.weightProgressTitle(unit) : text.progressTitle[measure];
   const [first, last] = [points[0], points.at(-1)!].map(({ time, value }) => ({
     date: shortDate(time, now),
     value: formatNumber(value),
@@ -41,9 +49,9 @@ function Summary({ exercise: { measure }, sessions, now }: SummaryProps) {
     <LitPanel style={styles.panel}>
       <View style={styles.stats}>
         {best.weightKg ? (
-          <Stat value={formatNumber(best.weightKg)} unit="kg" label={text.bestWeight} />
+          <Stat value={formatWeight(best.weightKg, unit)} unit={unit} label={text.bestWeight} />
         ) : null}
-        <Stat value={effortText(best, measure)} label={text.bestSet} />
+        <Stat value={effortText(best, measure, unit)} label={text.bestSet} />
       </View>
       {points.length > 1 ? (
         <View style={styles.chart}>
@@ -73,6 +81,7 @@ function Summary({ exercise: { measure }, sessions, now }: SummaryProps) {
 /** How an exercise goes: its best, a chart and every session. */
 export function ProgressScreen({ exerciseId }: { exerciseId: number }) {
   const now = useNow(60_000);
+  const unit = useSetting('weightUnit');
   const exercise = useStored(listExercises).find(({ id }) => id === exerciseId);
   const sessions = useStored((db) => sessionsOf(db, exerciseId));
   if (!exercise) {
@@ -108,7 +117,7 @@ export function ProgressScreen({ exerciseId }: { exerciseId: number }) {
                 <ListRow
                   key={workoutId}
                   title={shortDate(startedAt, now)}
-                  {...doneText(sets, exercise.measure)}
+                  {...doneText(sets, exercise.measure, unit)}
                   onPress={() =>
                     router.push({ pathname: '/workout/[id]', params: { id: workoutId } })
                   }

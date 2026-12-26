@@ -13,3 +13,4 @@ What a user can notice in each version.
 - History: every workout by month, and the progress of each exercise with its best weight and a chart.
 - Backup: everything goes out in one file that you keep where you want, and comes back on this phone or
   on another one.
+- Settings: kilograms or pounds, the rest of the exercises that you add, and a light or dark theme.

@@ -1,5 +1,6 @@
 import type { Exercise } from '@/features/exercises';
 import type { Database } from '@/shared/platform/database';
+import { getSetting } from '@/shared/platform/settings';
 import { write } from '@/shared/platform/stored';
 
 import { firstGoal, type Goal, type Routine } from '../domain/routine';
@@ -91,9 +92,10 @@ export function deleteRoutine(db: Database, id: number): void {
 
 /** Adds the exercises at the end, in the order given, each with a first goal. */
 export function addExercises(db: Database, routineId: number, exercises: Exercise[]): void {
+  const restSeconds = getSetting(db, 'restSeconds');
   write(db, () => {
     for (const { id, measure } of exercises) {
-      const goal = firstGoal(measure);
+      const goal = firstGoal(measure, restSeconds);
       db.runSync(
         `INSERT INTO routine_exercise
           (routine_id, exercise_id, position, sets, goal_min, goal_max, weight_kg, rest_seconds)
